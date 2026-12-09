@@ -1,0 +1,76 @@
+erDiagram
+  DOCUMENTS ||--o{ NLP_ANALYSES : "document_id FK"
+  DOCUMENTS ||--o| SEMANTIC_INDEX_JOBS : "document_id PK/FK"
+  DOCUMENTS ||--o{ SEMANTIC_CHUNKS : "document_id FK"
+  DOCUMENTS {
+    string id PK
+    string title
+    string original_filename
+    string stored_filename
+    string file_path
+    string extracted_text_path
+    int file_size
+    int page_count
+    text extracted_text
+    text abstract
+    string category
+    string processing_status
+    text metadata_json
+  }
+  NLP_ANALYSES {
+    string id PK
+    string document_id FK
+    string processing_version
+    string status
+    json statistics
+    json keywords
+    json entities
+    json tfidf
+    json warnings
+  }
+  SEMANTIC_INDEX_JOBS {
+    string document_id PK,FK
+    string status
+    string embedding_model
+    string source_hash
+    int chunk_count
+  }
+  SEMANTIC_CHUNKS {
+    string chunk_id PK
+    string document_id FK
+    int chunk_index
+    int page_start
+    int page_end
+    text chunk_text
+    binary embedding
+    string source_hash
+  }
+  PAPER_COMPARISONS {
+    string id PK
+    json document_ids
+    json source_fingerprints
+    string status
+    json result
+  }
+  KNOWLEDGE_RUNS {
+    string id PK
+    json document_ids
+    json source_fingerprints
+    string status
+    json result
+  }
+  TREND_RUNS {
+    string id PK
+    json document_ids
+    json source_fingerprints
+    string status
+    json result
+  }
+  RESEARCH_GAP_RUNS {
+    string id PK
+    json document_ids
+    json source_fingerprints
+    string status
+    json result
+  }
+  %% The run tables store document ID lists in JSON. They have no FK/cardinality edge to DOCUMENTS.

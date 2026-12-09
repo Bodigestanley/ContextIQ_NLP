@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor User
+  participant UI as Assistant page
+  participant API as Assistant API
+  participant RET as Shared semantic retrieval
+  participant DB as SQLite chunks/documents
+  participant RAG as Context builder + validator
+  participant OL as Loopback Ollama / qwen2.5:3b
+  User->>UI: Question + optional selected papers
+  UI->>API: POST /api/assistant/chat
+  API->>RET: Embed and retrieve current top-K
+  RET->>DB: Filter selected IDs, index/model/source freshness
+  DB-->>RET: Chunks, scores, titles, page ranges
+  RET-->>API: Ranked passages (multi-paper coverage if applicable)
+  API->>RAG: Build bounded 8,000-char untrusted JSON context
+  API->>OL: Structured JSON generation, serialized by lock
+  OL-->>API: Raw model output
+  API->>RAG: Parse schema; map citation IDs only to supplied passages
+  alt Claim and source checks pass
+    RAG-->>API: Answer + DB-derived citations and page fields
+    API-->>UI: citation_links_validated (not semantic entailment proof)
+  else Abstention / invalid output
+    RAG-->>API: Insufficient evidence or safe validation error
+    API-->>UI: Abstention, optional separate evidence preview, or HTTP error
+  end

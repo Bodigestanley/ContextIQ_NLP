@@ -1,0 +1,31 @@
+flowchart LR
+  USER[User]
+  subgraph Browser[Browser / SPA]
+    PAGES[React pages and route state]
+    CLIENT[Axios API service]
+  end
+  subgraph API[Local FastAPI process]
+    ROUTES[REST routers and schemas]
+    SERVICES[Document / NLP / retrieval / analysis services]
+    TASKS[In-process BackgroundTasks]
+  end
+  subgraph LocalPersistence[Local persistent state]
+    SQLITE[(SQLite: documents, chunks, runs)]
+    FILES[PDFs and page extraction JSON]
+    CACHE[NLTK spaCy embedding model caches]
+  end
+  subgraph LocalInference[Optional loopback inference]
+    OLLAMA[Ollama API]
+    MODEL[Qwen 2.5 3B]
+  end
+  USER --> PAGES --> CLIENT -->|HTTP requests / file bytes| ROUTES
+  ROUTES --> SERVICES
+  SERVICES --> SQLITE
+  SERVICES --> FILES
+  SERVICES --> CACHE
+  ROUTES --> TASKS
+  TASKS --> SERVICES
+  SERVICES -->|bounded question + retrieved context| OLLAMA --> MODEL
+  MODEL -->|structured output| SERVICES
+  SERVICES -->|JSON, source IDs/pages/status| ROUTES --> CLIENT --> PAGES --> USER
+  DISCLAIMER[No cloud LLM or external vector DB; no auth boundary] -.-> API

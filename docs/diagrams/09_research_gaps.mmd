@@ -1,0 +1,15 @@
+flowchart TD
+  D[Selected eligible papers + current chunks] --> SEC[Map section headings and skip references]
+  SEC --> RULE[Extract author-stated limitations, future directions, unresolved challenges]
+  RULE --> COVER[Optional selected-corpus coverage observations from compatible saved analyses]
+  RULE --> GROUP[Deduplicate/group similar sentences by category]
+  COVER --> GROUP
+  GROUP --> CONCEPT[Attach selected-corpus concepts/topics when present]
+  GROUP --> EVID[Store exact chunk/document/page evidence]
+  GROUP --> SCORE[Weighted mean over available score components]
+  CONCEPT --> SCORE
+  EVID --> SCORE
+  SCORE --> RANK[Rank and cap candidates]
+  RANK --> SAVE[Persist run + fingerprints]
+  SAVE --> UI[Research Gaps page]
+  DISCLAIMER[AI-assisted selected-corpus candidate; not proof of global novelty] -.-> UI

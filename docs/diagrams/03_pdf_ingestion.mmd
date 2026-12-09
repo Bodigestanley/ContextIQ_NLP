@@ -1,0 +1,21 @@
+sequenceDiagram
+  actor User
+  participant UI as Documents UI
+  participant API as FastAPI upload route
+  participant SVC as PDF service / PyMuPDF
+  participant FS as Local PDF + page JSON storage
+  participant DB as SQLite
+  User->>UI: Select PDF, optional title/category
+  UI->>API: Multipart upload
+  API->>API: Validate extension, MIME, size, nonempty
+  API->>SVC: Open temporary PDF, reject unreadable/password protected
+  SVC->>SVC: Extract selectable text and metadata per page
+  SVC->>DB: Compare same-size PDFs by SHA-256
+  alt Identical PDF exists
+    SVC-->>UI: HTTP 409 duplicate
+  else New readable PDF
+    SVC->>FS: Atomically move PDF + write extracted page JSON
+    SVC->>DB: Insert document record and extraction state
+    API-->>UI: HTTP 201 document metadata
+  end
+  Note over SVC,FS: Scanned/blank text is retained as no_text; OCR is absent

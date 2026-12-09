@@ -1,0 +1,27 @@
+flowchart LR
+  U[Researcher]
+  subgraph ContextIQ
+    UC1((Upload PDF and inspect pages))
+    UC2((Run NLP analysis))
+    UC3((Build semantic index / search))
+    UC4((Ask local Assistant))
+    UC5((Compare selected papers))
+    UC6((Explore saved knowledge graph))
+    UC7((Explore topics / clusters))
+    UC8((Review research-gap candidates))
+    UC9((Review overview and sample insights))
+    UC10((Manage local documents and saved runs))
+  end
+  U --> UC1
+  U --> UC2
+  U --> UC3
+  U --> UC4
+  U --> UC5
+  U --> UC6
+  U --> UC7
+  U --> UC8
+  U --> UC9
+  U --> UC10
+  NOTE[Human verifies excerpts; outputs are exploratory] -.-> UC4
+  NOTE -.-> UC5
+  NOTE -.-> UC8

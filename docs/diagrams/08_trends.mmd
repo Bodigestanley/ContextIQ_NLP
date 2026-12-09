@@ -1,0 +1,16 @@
+flowchart TD
+  D[Selected eligible documents] --> CLEAN[Normalize text, trim likely front matter/references]
+  CLEAN --> TF[TfidfVectorizer: 1-2 grams; bounded features]
+  TF --> NMF[NMF: nonnegative document-topic and topic-term weights]
+  NMF --> TOP[Top-term topic labels + document associations]
+  D --> V[Reuse stored current chunk embeddings]
+  V --> MEAN[Mean chunk vectors per document; L2 normalize]
+  MEAN --> KM[K-Means: Lloyd, n_init=10; cosine silhouette selects candidate k]
+  MEAN --> PCA[PCA projection to 2-D for visualization]
+  D --> YEAR[Metadata/text year cues with provenance and unknown state]
+  TOP --> SAVE[Persist trend result and source fingerprints]
+  KM --> SAVE
+  PCA --> SAVE
+  YEAR --> SAVE
+  SAVE --> UI[Trends page]
+  CAVEAT[Corpus-scoped descriptive groupings; not verified global trends] -.-> UI

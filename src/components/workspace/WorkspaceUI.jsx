@@ -1,0 +1,10 @@
+import { ArrowRight, ArrowUpRight, Check, Clock3, FileText, LoaderCircle, Sparkles, TriangleAlert } from 'lucide-react'
+
+export function PageIntro({eyebrow,title,description,actions}){return <div className="ws-page-intro"><div><div className="ws-eyebrow">{eyebrow}</div><h2>{title}</h2><p>{description}</p></div>{actions&&<div className="ws-page-actions">{actions}</div>}</div>}
+export function DemoNotice({children='Illustrative demo data — not connected to a backend'}){return <div className="ws-demo-notice"><Sparkles size={13}/><span>{children}</span></div>}
+export function Panel({title,subtitle,action,children,className=''}){return <section className={`ws-panel ${className}`}><div className="ws-panel-head"><div><h3>{title}</h3>{subtitle&&<p>{subtitle}</p>}</div>{action}</div>{children}</section>}
+export function StatusBadge({status}){const raw=status||'unknown';const normalized=raw.toLowerCase().replaceAll(' ','-').replaceAll('_','-');const Icon=normalized==='completed'?Check:normalized==='processing'?LoaderCircle:normalized==='failed'?TriangleAlert:Clock3;const label=normalized==='no-text'?'Text unavailable':normalized.replaceAll('-',' ');return <span className={`ws-status-badge status-${normalized}`}><Icon size={12}/>{label}</span>}
+export function StatCard({label,value,change,Icon,tone='blue',footnote='vs. last 7 days'}){return <article className="ws-stat-card"><div className="stat-top"><span>{label}</span><i className={`stat-icon tone-${tone}`}><Icon size={17}/></i></div><strong>{value}</strong><div className="stat-foot">{change&&<span className="stat-change">{change}</span>}<span>{footnote}</span></div></article>}
+export function EmptyState({Icon=FileText,title,text,action}){return <div className="ws-empty"><span><Icon size={21}/></span><b>{title}</b><p>{text}</p>{action}</div>}
+export function PaperTitle({doc,compact=false}){return <span className="paper-title"><i><FileText size={15}/></i><span><b>{doc.title}</b>{!compact&&<small>{doc.authors} · {doc.year}</small>}</span></span>}
+export function CardAction({children,onClick}){return <button className="ws-small-action" onClick={onClick}>{children}<ArrowRight size={14}/></button>}

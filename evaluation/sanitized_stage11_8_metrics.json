@@ -1,0 +1,66 @@
+﻿{
+  "stage": "11.8",
+  "verified_on": "2026-12-09",
+  "scope": "Release hotfix verification; aggregate-only, sanitized metrics.",
+  "automated_checks": {
+    "backend_tests": {"passed": 230, "failed": 0},
+    "frontend_tests": {"passed": 25, "failed": 0},
+    "production_build": "passed_with_large_chunk_warnings",
+    "npm_audit_moderate_or_higher_vulnerabilities": 0,
+    "pip_check": "no_broken_requirements"
+  },
+  "database_preservation": {
+    "integrity_check": "ok",
+    "documents": 10,
+    "pdf_hashes_preserved": 10,
+    "page_text_hashes_preserved": 10,
+    "nlp_records": 20,
+    "semantic_chunks": 571,
+    "embedding_hashes_preserved": 571,
+    "comparison_records": 13,
+    "knowledge_runs": 37,
+    "trend_runs": 37,
+    "research_gap_runs": 52,
+    "test_conversations_remaining": 0,
+    "test_acceptance_runs_remaining": 0
+  },
+  "browser": {
+    "workspace_route_transitions": 30,
+    "navigation_median_ms": 128,
+    "navigation_mean_ms": 152,
+    "navigation_min_ms": 119,
+    "navigation_max_ms": 575,
+    "transitions_at_or_below_200ms": 28,
+    "api_get_requests_during_repeated_navigation": 11,
+    "javascript_exceptions": 0,
+    "failed_requests": 0,
+    "conversation_restore_after_backend_restart": "passed_without_new_inference_request",
+    "active_job_restore_after_route_navigation": "passed_without_resubmission",
+    "outage_status": "last_known_state_displayed",
+    "assistant_answer_kind": "exact_extractive_fallback",
+    "assistant_citation_page_resolution": "passed",
+    "qwen_generation_demonstrated": false,
+    "mobile_viewport_width_px": 390,
+    "mobile_horizontal_overflow": false
+  },
+  "performance_observations": {
+    "first_feature_visits_ms_range": [597, 870],
+    "saved_history_median_ms": {
+      "knowledge": 651,
+      "trends": 573.5,
+      "research_gaps": 522
+    },
+    "dashboard_median_ms": 3664.5,
+    "assistant_cold_retrieval_initialization_ms": 15860,
+    "assistant_generation_ms": 0,
+    "backend_sample_limitation": "The post-change endpoint sample ran while 20 already-open browser contexts polled service status. It is CPU-contended and not directly comparable to the earlier baseline; the dashboard latency target was not demonstrated. The assistant response used exact extractive fallback, not local LLM generation."
+  },
+  "service_and_data_safety": {
+    "sqlite_migration": "additive_and_idempotent",
+    "pre_migration_backup_integrity": "ok",
+    "pre_migration_backup_sha256": "3BFFC20D69DE82191F377856FA33E0F6D5F5459730891A0219837E1531F3F1FD",
+    "production_documents_reset": false,
+    "embeddings_retrained": false,
+    "temporary_acceptance_records_removed": true
+  }
+}

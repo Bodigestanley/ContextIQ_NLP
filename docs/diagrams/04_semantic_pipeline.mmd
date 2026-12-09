@@ -1,0 +1,16 @@
+flowchart TD
+  P[Extracted page JSON] --> S[Paragraph/sentence segmentation]
+  S --> C[Approx. 450-token chunks, 75 overlap; page ranges]
+  C --> W[Model-token windows if >256 tokens; overlapping windows]
+  W --> E[all-MiniLM-L6-v2 pinned revision, CPU]
+  E --> N[Mean/normalize 384-d vectors]
+  N --> DB[(semantic_chunks BLOB + hashes/model/page metadata)]
+  Q[Search question] --> QE[Embed question with same model]
+  DB --> F[Current model/source/index filter]
+  QE --> F
+  F --> COS[Cosine dot product + minimum-similarity threshold]
+  COS --> R[Stable rank: score, document ID, chunk index]
+  R --> OUT[Top-K passage + verified page metadata]
+  SEL[Selected paper IDs] --> FIL[Optional document filter]
+  F --> FIL
+  FIL --> COS

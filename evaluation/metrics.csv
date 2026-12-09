@@ -1,0 +1,11 @@
+evaluation_area,system_or_reference,metric,value
+retrieval,TF-IDF,precision@5,0.1294
+retrieval,TF-IDF,recall@5,0.5882
+retrieval,TF-IDF,hit_rate@5,0.6471
+retrieval,MiniLM,precision@5,0.0706
+retrieval,MiniLM,recall@5,0.3529
+retrieval,MiniLM,hit_rate@5,0.3529
+topic_model,NMF,silhouette,0.57022
+topic_model,NMF,topic_count,5
+research_gaps,saved run,verified_evidence_refs,12
+NLP keywords,metadata reference,mean F1@20,0.06219943019943021

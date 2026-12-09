@@ -1,0 +1,18 @@
+flowchart TD
+  A[Stored extracted_text] --> B[Character limit check]
+  B --> C[Unicode NFKC + whitespace/control cleanup]
+  C --> D[NLTK sentence + word tokens]
+  D -->|Missing tokenizer data| DF[Regex fallback + warning]
+  D --> E[English stop-word filtering]
+  DF --> E
+  E --> F[Porter stem samples]
+  C --> G[spaCy en_core_web_sm]
+  G -->|Unavailable| GW[Capability warning; lemmas/NER unavailable]
+  E --> H[Frequency keywords + document TF-IDF]
+  G --> I[Lemmas, POS, NER]
+  GW --> J[Versioned NLPAnalysis record]
+  H --> J
+  I --> J
+  C --> K[Explicit-label abstract detection]
+  K --> J
+  J --> L[API/UI display]

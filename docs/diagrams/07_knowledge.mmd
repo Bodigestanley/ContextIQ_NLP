@@ -1,0 +1,18 @@
+flowchart TD
+  D[Selected eligible papers] --> NLP[Saved per-paper NLP keywords/entities]
+  D --> CH[Current page-aware semantic chunks]
+  NLP --> CAND[Normalize candidate names and count occurrences/document frequency]
+  CH --> EVID[Find source evidence spans/passages]
+  CAND --> SCORE[0.65 document frequency + 0.35 normalized occurrences]
+  SCORE --> TOP[Bounded selected concepts]
+  EVID --> CONCEPTS[Concept/entity records with evidence IDs/pages]
+  TOP --> CONCEPTS
+  CONCEPTS --> CO[Same-sentence co-occurrence edges]
+  CONCEPTS --> METH[Methods-section/action-cue associations]
+  CONCEPTS --> SHARED[Shared-in-selected-corpus links]
+  CO --> GRAPH[Bounded evidence-linked graph]
+  METH --> GRAPH
+  SHARED --> GRAPH
+  GRAPH --> SAVE[Save knowledge run + fingerprints in SQLite]
+  SAVE --> VIEW[Knowledge page / graph API]
+  NOTE[Overlap and co-occurrence are not causation, consensus, or novelty] -.-> GRAPH

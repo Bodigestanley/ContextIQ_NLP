@@ -1,0 +1,62 @@
+{
+  "verification_date": "2026-12-09",
+  "scope": "Stage 11.7 final local verification; academic, loopback-only use",
+  "corpus_snapshot": {
+    "research_papers": 10,
+    "research_paper_pages": 265,
+    "semantic_chunks": 571,
+    "documents_in_database": 10,
+    "nlp_analysis_records": 20,
+    "comparison_records_after_verification": 12,
+    "knowledge_runs": 37,
+    "trend_runs": 37,
+    "research_gap_runs": 52
+  },
+  "preservation": {
+    "sqlite_integrity": "ok",
+    "original_document_files_hashes_verified": "10/10 PDFs and 10/10 extracted page-text files",
+    "semantic_embedding_hashes_preserved": "571/571",
+    "previous_saved_run_ids_preserved": "all baseline IDs for comparisons, knowledge, trends, and gaps",
+    "database_reset_or_reindex": "no"
+  },
+  "automated_checks": {
+    "backend_pytest": "226 passed",
+    "frontend_node_tests": "16 passed",
+    "frontend_production_build": "passed",
+    "npm_audit": "0 vulnerabilities",
+    "pip_check": "no broken requirements"
+  },
+  "browser": {
+    "workspace_routes_checked": "13/13",
+    "viewports": "desktop 1440px and mobile 390px; overview and comparison additionally checked at 1920, 1366, 1024, and 768px",
+    "console_exceptions": 0,
+    "http_errors_after_idle": 0,
+    "horizontal_overflow": "none"
+  },
+  "isolated_pdf_workflow": {
+    "temporary_pdf": "upload, extraction, duplicate rejection, invalid/corrupt input handling, NLP, semantic index/search, deletion, and file/record cleanup passed against isolated temporary storage",
+    "production_corpus_modified": false
+  },
+  "assistant": {
+    "real_qwen_model": "qwen2.5:3b",
+    "bounded_real_api_request": "completed after 73.48 seconds including retry",
+    "result": "safe insufficient-evidence abstention; no model answer or citation was accepted",
+    "extractive_browser_answer": "returned with a database-mapped source and page; this is extractive fallback, not proof of Qwen generation quality"
+  },
+  "comparison": {
+    "algorithm": "stage11.7-structured-v2",
+    "test": "one current structured-only comparison completed; evidence IDs/pages validated",
+    "tfidf_cosine_after_stopword_fix": 0.0701,
+    "prior_stopword_inflated_value": 0.6438,
+    "semantic_cosine": 0.0664,
+    "limitations": "historical comparisons remain preserved and are marked stale under the revised algorithm"
+  },
+  "performance": {
+    "frontend_main_js": "386.11 kB minified / 128.05 kB gzip",
+    "hero_scene_js": "824.93 kB minified / 221.15 kB gzip",
+    "bar_chart_js": "443.37 kB minified / 128.20 kB gzip",
+    "build_warning": "Vite large-chunk warning remains for HeroScene and BarChart",
+    "saved_analysis_history_lists": "about 1.6-2.0 seconds in measured API checks; cached detail endpoints under 104 ms"
+  },
+  "security_scope": "Local academic application only. No authentication or public-deployment security review is claimed."
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="347" viewBox="0 0 860 347">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="24" y="35" font-family="Arial" font-size="20" font-weight="bold">Retrieval quality at K=5 (17 answerable queries; provisional labels)</text>
+<text x="250" y="85" text-anchor="end" font-family="Arial" font-size="13">TF-IDF precision@5</text>
+<rect x="260" y="67" width="100.98" height="24" rx="3" fill="#2563eb"/>
+<text x="368.98" y="85" font-family="Arial" font-size="13">0.129</text>
+<text x="250" y="127" text-anchor="end" font-family="Arial" font-size="13">TF-IDF recall@5</text>
+<rect x="260" y="109" width="459.03" height="24" rx="3" fill="#2563eb"/>
+<text x="727.03" y="127" font-family="Arial" font-size="13">0.588</text>
+<text x="250" y="169" text-anchor="end" font-family="Arial" font-size="13">TF-IDF hit rate@5</text>
+<rect x="260" y="151" width="505.00" height="24" rx="3" fill="#2563eb"/>
+<text x="773.00" y="169" font-family="Arial" font-size="13">0.647</text>
+<text x="250" y="211" text-anchor="end" font-family="Arial" font-size="13">MiniLM precision@5</text>
+<rect x="260" y="193" width="55.10" height="24" rx="3" fill="#2563eb"/>
+<text x="323.10" y="211" font-family="Arial" font-size="13">0.071</text>
+<text x="250" y="253" text-anchor="end" font-family="Arial" font-size="13">MiniLM recall@5</text>
+<rect x="260" y="235" width="275.40" height="24" rx="3" fill="#2563eb"/>
+<text x="543.40" y="253" font-family="Arial" font-size="13">0.353</text>
+<text x="250" y="295" text-anchor="end" font-family="Arial" font-size="13">MiniLM hit rate@5</text>
+<rect x="260" y="277" width="275.40" height="24" rx="3" fill="#2563eb"/>
+<text x="543.40" y="295" font-family="Arial" font-size="13">0.353</text>
+</svg>

@@ -1,0 +1,317 @@
+{
+  "notice": "Aggregate-only export. Item-level questions, answers, document IDs, chunk IDs, and retrieval traces are intentionally omitted.",
+  "stage8": {
+    "retrieval": {
+      "tfidf": {
+        "precision_at_5": 0.1294,
+        "recall_at_5": 0.5882,
+        "hit_rate_at_5": 0.6471,
+        "reciprocal_rank": 0.3912
+      },
+      "minilm": {
+        "precision_at_5": 0.0706,
+        "recall_at_5": 0.3529,
+        "hit_rate_at_5": 0.3529,
+        "reciprocal_rank": 0.1931
+      },
+      "latency_ms": {
+        "tfidf_ranking_median": 6.1153,
+        "minilm_ranking_median": 0.0748
+      }
+    },
+    "nlp_keywords": {
+      "documents_with_metadata_keywords": 5,
+      "research_documents": 10,
+      "mean_metadata_keyword_precision_at_20": 0.04,
+      "mean_metadata_keyword_recall": 0.14190476190476192,
+      "mean_metadata_keyword_f1": 0.06219943019943021
+    },
+    "nlp_ner": {
+      "metrics": null,
+      "reason": "No independent span-level and category-level human gold annotations exist. Aggregated entities do not preserve exact spans; quantitative NER precision/recall would be invalid. Qualitative examples show acronym/category errors."
+    },
+    "saved_topics": {
+      "topics": 5,
+      "clusters": 4,
+      "silhouette": 0.57022,
+      "topic_diversity": 1.0,
+      "mean_top_term_jaccard_overlap": 0.0,
+      "topic_coverage": {
+        "papers_with_dominant_topic": 10,
+        "selected_paper_count": 10,
+        "percent": 100.0
+      }
+    },
+    "knowledge": {
+      "papers": 10,
+      "concept_count": 100,
+      "shared_concept_count": 97,
+      "unique_concept_count": 3,
+      "entities_detected": 1753,
+      "entities_returned": 400,
+      "evidence_count": 2482
+    },
+    "research_gaps": {
+      "candidate_count": 12,
+      "verified_evidence_refs": 12,
+      "evidence_refs": 12,
+      "fragment_or_truncation_flags": 1
+    },
+    "real_qwen": {
+      "real_qwen_request_count": 6,
+      "http_200_count": 6,
+      "validated_response_count": 0,
+      "insufficient_evidence_count": 6,
+      "unsupported_question_count": 2,
+      "unsupported_abstention_count": 2,
+      "mean_generation_ms": 91863.99
+    },
+    "warm_api_performance": {
+      "dashboard_overview": {
+        "median_ms": 560.43,
+        "mean_ms": 512.61,
+        "all_http_200": true
+      },
+      "semantic_search": {
+        "median_ms": 29.57,
+        "mean_ms": 37.23,
+        "all_http_200": true
+      },
+      "saved_knowledge": {
+        "median_ms": 154.71,
+        "mean_ms": 154.3,
+        "all_http_200": true
+      },
+      "saved_trends": {
+        "median_ms": 67.75,
+        "mean_ms": 72.34,
+        "all_http_200": true
+      },
+      "saved_research_gaps": {
+        "median_ms": 80.34,
+        "mean_ms": 88.57,
+        "all_http_200": true
+      },
+      "saved_comparison": {
+        "median_ms": 4.27,
+        "mean_ms": 6.43,
+        "all_http_200": true
+      }
+    }
+  },
+  "stage8_1": {
+    "annotation_status": "provisional; no independent human review",
+    "candidate_paper_count": 10,
+    "chunk_count": 571,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "tfidf_configuration": {
+      "max_features": 100000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true,
+      "index_build_ms": 453.85
+    },
+    "rrf": {
+      "constant_k": 60,
+      "candidate_list_depth_each": 100,
+      "formula": "sum(1/(k + 1-based_rank)) over lexical and semantic lists; absent candidates contribute zero",
+      "tie_break": "document_id ascending, then chunk_index ascending",
+      "score_cutoff": "none in this matched top-k experiment"
+    },
+    "query_embedding_median_ms": 14.886,
+    "stage8_diagnostic": {
+      "question_count": 20,
+      "answerable_count": 17,
+      "metrics": {
+        "tfidf": {
+          "precision@1": 0.2353,
+          "precision@3": 0.1569,
+          "precision@5": 0.1294,
+          "recall@1": 0.2353,
+          "recall@3": 0.4706,
+          "recall@5": 0.5882,
+          "hit_rate@1": 0.2353,
+          "hit_rate@3": 0.4706,
+          "hit_rate@5": 0.6471,
+          "mrr": 0.4245,
+          "query_latency_median_ms": 4.857,
+          "query_latency_mean_ms": 4.892
+        },
+        "minilm": {
+          "precision@1": 0.1176,
+          "precision@3": 0.0784,
+          "precision@5": 0.0706,
+          "recall@1": 0.1176,
+          "recall@3": 0.2353,
+          "recall@5": 0.3529,
+          "hit_rate@1": 0.1176,
+          "hit_rate@3": 0.2353,
+          "hit_rate@5": 0.3529,
+          "mrr": 0.2418,
+          "query_latency_median_ms": 15.155,
+          "query_latency_mean_ms": 627.965
+        },
+        "rrf": {
+          "precision@1": 0.2353,
+          "precision@3": 0.1176,
+          "precision@5": 0.0824,
+          "recall@1": 0.2353,
+          "recall@3": 0.3529,
+          "recall@5": 0.4118,
+          "hit_rate@1": 0.2353,
+          "hit_rate@3": 0.3529,
+          "hit_rate@5": 0.4118,
+          "mrr": 0.364,
+          "query_latency_median_ms": 19.869,
+          "query_latency_mean_ms": 632.912
+        }
+      }
+    },
+    "stage8_rag_diagnostic": {
+      "question_count": 6,
+      "answerable_count": 4,
+      "metrics": {
+        "tfidf": {
+          "precision@1": 0.5,
+          "precision@3": 0.3333,
+          "precision@5": 0.2,
+          "recall@1": 0.375,
+          "recall@3": 0.875,
+          "recall@5": 0.875,
+          "hit_rate@1": 0.5,
+          "hit_rate@3": 1,
+          "hit_rate@5": 1,
+          "mrr": 0.75,
+          "query_latency_median_ms": 4.638,
+          "query_latency_mean_ms": 4.633
+        },
+        "minilm": {
+          "precision@1": 0.25,
+          "precision@3": 0.1667,
+          "precision@5": 0.1,
+          "recall@1": 0.25,
+          "recall@3": 0.5,
+          "recall@5": 0.5,
+          "hit_rate@1": 0.25,
+          "hit_rate@3": 0.5,
+          "hit_rate@5": 0.5,
+          "mrr": 0.4053,
+          "query_latency_median_ms": 14.397,
+          "query_latency_mean_ms": 14.508
+        },
+        "rrf": {
+          "precision@1": 0.25,
+          "precision@3": 0.1667,
+          "precision@5": 0.1,
+          "recall@1": 0.25,
+          "recall@3": 0.5,
+          "recall@5": 0.5,
+          "hit_rate@1": 0.25,
+          "hit_rate@3": 0.5,
+          "hit_rate@5": 0.5,
+          "mrr": 0.4375,
+          "query_latency_median_ms": 19.202,
+          "query_latency_mean_ms": 19.178
+        }
+      }
+    },
+    "additional_frozen": {
+      "question_count": 5,
+      "answerable_count": 3,
+      "metrics": {
+        "tfidf": {
+          "precision@1": 0.0,
+          "precision@3": 0.2222,
+          "precision@5": 0.1333,
+          "recall@1": 0.0,
+          "recall@3": 0.6667,
+          "recall@5": 0.6667,
+          "hit_rate@1": 0,
+          "hit_rate@3": 0.6667,
+          "hit_rate@5": 0.6667,
+          "mrr": 0.2525,
+          "query_latency_median_ms": 4.755,
+          "query_latency_mean_ms": 4.669
+        },
+        "minilm": {
+          "precision@1": 0.3333,
+          "precision@3": 0.2222,
+          "precision@5": 0.1333,
+          "recall@1": 0.3333,
+          "recall@3": 0.6667,
+          "recall@5": 0.6667,
+          "hit_rate@1": 0.3333,
+          "hit_rate@3": 0.6667,
+          "hit_rate@5": 0.6667,
+          "mrr": 0.5133,
+          "query_latency_median_ms": 14.406,
+          "query_latency_mean_ms": 15.267
+        },
+        "rrf": {
+          "precision@1": 0.6667,
+          "precision@3": 0.2222,
+          "precision@5": 0.1333,
+          "recall@1": 0.6667,
+          "recall@3": 0.6667,
+          "recall@5": 0.6667,
+          "hit_rate@1": 0.6667,
+          "hit_rate@3": 0.6667,
+          "hit_rate@5": 0.6667,
+          "mrr": 0.6842,
+          "query_latency_median_ms": 19.105,
+          "query_latency_mean_ms": 19.981
+        }
+      }
+    },
+    "combined": {
+      "question_count": 31,
+      "answerable_count": 24,
+      "metrics": {
+        "tfidf": {
+          "precision@1": 0.25,
+          "precision@3": 0.1944,
+          "precision@5": 0.1417,
+          "recall@1": 0.2292,
+          "recall@3": 0.5625,
+          "recall@5": 0.6458,
+          "hit_rate@1": 0.25,
+          "hit_rate@3": 0.5833,
+          "hit_rate@5": 0.7083,
+          "mrr": 0.4573,
+          "query_latency_median_ms": 4.8,
+          "query_latency_mean_ms": 4.806
+        },
+        "minilm": {
+          "precision@1": 0.1667,
+          "precision@3": 0.1111,
+          "precision@5": 0.0833,
+          "recall@1": 0.1667,
+          "recall@3": 0.3333,
+          "recall@5": 0.4167,
+          "hit_rate@1": 0.1667,
+          "hit_rate@3": 0.3333,
+          "hit_rate@5": 0.4167,
+          "mrr": 0.303,
+          "query_latency_median_ms": 14.933,
+          "query_latency_mean_ms": 410.409
+        },
+        "rrf": {
+          "precision@1": 0.2917,
+          "precision@3": 0.1389,
+          "precision@5": 0.0917,
+          "recall@1": 0.2917,
+          "recall@3": 0.4167,
+          "recall@5": 0.4583,
+          "hit_rate@1": 0.2917,
+          "hit_rate@3": 0.4167,
+          "hit_rate@5": 0.4583,
+          "mrr": 0.4163,
+          "query_latency_median_ms": 19.744,
+          "query_latency_mean_ms": 415.265
+        }
+      }
+    }
+  }
+}

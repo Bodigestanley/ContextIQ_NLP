@@ -1,0 +1,28 @@
+flowchart LR
+  U[Researcher in browser] -->|HTTP SPA| FE[React 18 + Vite SPA]
+  FE -->|Axios JSON / multipart| API[FastAPI app]
+  API --> ORM[SQLAlchemy models]
+  ORM --> DB[(SQLite local DB)]
+  API --> FS[Local storage: PDF + extracted page JSON]
+  API --> NLP[NLTK + spaCy + scikit-learn]
+  API --> EMB[Sentence Transformers / MiniLM CPU]
+  EMB --> CACHE[Local pinned model cache]
+  API -->|Loopback only| OL[Ollama local service]
+  OL --> QW[Configured qwen2.5:3b]
+  API --> BG[FastAPI in-process BackgroundTasks]
+  BG --> DB
+  BG --> NLP
+  BG --> EMB
+  subgraph Local machine
+    API
+    ORM
+    DB
+    FS
+    NLP
+    EMB
+    CACHE
+    BG
+    OL
+    QW
+  end
+  FE -. no external vector DB .-> DB

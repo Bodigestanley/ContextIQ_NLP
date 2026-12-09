@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="347" viewBox="0 0 860 347">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="24" y="35" font-family="Arial" font-size="20" font-weight="bold">Real Qwen request duration (local CPU; measured)</text>
+<text x="250" y="85" text-anchor="end" font-family="Arial" font-size="13">R01</text>
+<rect x="260" y="67" width="360.79" height="24" rx="3" fill="#2563eb"/>
+<text x="628.79" y="85" font-family="Arial" font-size="13">91695.340 ms</text>
+<text x="250" y="127" text-anchor="end" font-family="Arial" font-size="13">R02</text>
+<rect x="260" y="109" width="505.00" height="24" rx="3" fill="#2563eb"/>
+<text x="773.00" y="127" font-family="Arial" font-size="13">128348.110 ms</text>
+<text x="250" y="169" text-anchor="end" font-family="Arial" font-size="13">R03</text>
+<rect x="260" y="151" width="334.46" height="24" rx="3" fill="#2563eb"/>
+<text x="602.46" y="169" font-family="Arial" font-size="13">85005.640 ms</text>
+<text x="250" y="211" text-anchor="end" font-family="Arial" font-size="13">R04</text>
+<rect x="260" y="193" width="357.42" height="24" rx="3" fill="#2563eb"/>
+<text x="625.42" y="211" font-family="Arial" font-size="13">90840.650 ms</text>
+<text x="250" y="253" text-anchor="end" font-family="Arial" font-size="13">R05</text>
+<rect x="260" y="235" width="322.89" height="24" rx="3" fill="#2563eb"/>
+<text x="590.89" y="253" font-family="Arial" font-size="13">82063.290 ms</text>
+<text x="250" y="295" text-anchor="end" font-family="Arial" font-size="13">R06</text>
+<rect x="260" y="277" width="305.51" height="24" rx="3" fill="#2563eb"/>
+<text x="573.51" y="295" font-family="Arial" font-size="13">77645.650 ms</text>
+</svg>

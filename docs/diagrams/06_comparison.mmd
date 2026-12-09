@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor User
+  participant UI as Compare page
+  participant API as Comparison API
+  participant DB as SQLite
+  participant SVC as Comparison service
+  participant EMB as Stored MiniLM vectors
+  participant OL as Local Ollama (when generation available)
+  User->>UI: Select 2-5 eligible papers
+  UI->>API: POST /api/comparisons
+  API->>DB: Verify paper IDs/readiness; save queued record and fingerprints
+  API-->>UI: Comparison ID/status
+  API->>SVC: FastAPI in-process background task
+  SVC->>DB: Load NLP outputs and current semantic chunks
+  SVC->>EMB: Compute pairwise normalized mean-vector similarities
+  SVC->>EMB: Rank selected-paper evidence passages
+  SVC->>OL: Structured paper-specific comparison request
+  OL-->>SVC: Claims with paper assertions and evidence IDs
+  SVC->>SVC: Validate source ownership, roles, anchors, structure
+  SVC->>DB: Persist claims/evidence/status
+  UI->>API: GET /api/comparisons/{id}
+  API-->>UI: Saved comparison and evidence links
