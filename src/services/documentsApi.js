@@ -1,9 +1,18 @@
 import axios from 'axios'
+import { IS_SHOWCASE_MODE } from './appMode.js'
 import { apiErrorMessage } from './apiErrors.js'
 import { cacheRequestValue, cachedRequest, invalidateRequestCache, peekCached, requestCacheKey } from './requestCache.js'
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
-export const apiClient = axios.create({ baseURL: API_BASE_URL, timeout: 30000 })
+export const API_BASE_URL = IS_SHOWCASE_MODE ? null : (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000')
+export const apiClient = axios.create({ ...(API_BASE_URL ? { baseURL: API_BASE_URL } : {}), timeout: 30000 })
+apiClient.interceptors.request.use(config => {
+  if (IS_SHOWCASE_MODE) {
+    const error = new Error('Backend operations are disabled in the read-only showcase.')
+    error.code = 'CONTEXTIQ_SHOWCASE_READ_ONLY'
+    return Promise.reject(error)
+  }
+  return config
+})
 const activeAnalysisRuns = new Set()
 const axiosGet = apiClient.get.bind(apiClient)
 apiClient.get = (url, config = {}) => {

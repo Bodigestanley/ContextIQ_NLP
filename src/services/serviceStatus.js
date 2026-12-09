@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { assistantApi } from './documentsApi.js'
+import { IS_SHOWCASE_MODE } from './appMode.js'
 
 let state = { phase: 'checking', value: null, updatedAt: null, error: null, stale: false }
 let pending
@@ -11,6 +12,11 @@ export function subscribeServiceStatus(listener) { listeners.add(listener); retu
 export function useServiceStatus() { return useSyncExternalStore(subscribeServiceStatus, getServiceStatus, getServiceStatus) }
 
 export function refreshServiceStatus() {
+  if (IS_SHOWCASE_MODE) {
+    state = { phase: 'showcase', value: { rag_available: false, showcase: true }, updatedAt: null, error: null, stale: false }
+    emit()
+    return Promise.resolve(state)
+  }
   if (pending) return pending
   if (!state.value) { state = { ...state, phase: 'checking' }; emit() }
   pending = assistantApi.status({ cache: false }).then(value => {

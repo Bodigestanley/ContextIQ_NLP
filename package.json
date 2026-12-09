@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --configLoader runner",
     "build": "vite build --configLoader runner",
+    "build:showcase": "vite build --configLoader runner --mode showcase",
     "preview": "vite preview --configLoader runner",
     "test:frontend": "node --test tests/frontend/apiErrors.test.js tests/frontend/workspaceStyles.test.js tests/frontend/requestCache.test.js tests/frontend/workspacePreferences.test.js tests/frontend/assistantSource.test.js"
   },

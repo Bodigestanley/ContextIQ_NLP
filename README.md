@@ -598,28 +598,40 @@ ollama serve
 
 Start from the project root with `.\START_CONTEXTIQ.bat`; stop launcher-owned services with `.\STOP_CONTEXTIQ.bat`. Default URLs are frontend `http://127.0.0.1:5173/`, workspace `/app`, health `http://127.0.0.1:8000/api/health`, and Swagger `http://127.0.0.1:8000/docs`. The launcher does not download Qwen automatically. See [Installation Guide](docs/INSTALLATION_GUIDE.md) for manual startup and troubleshooting.
 
+### Static public showcase deployment
+
+**Local mode** remains the default and uses `VITE_API_BASE_URL` or `http://127.0.0.1:8000`. **Showcase mode** is static and read-only, uses synthetic examples only, and never connects to localhost, FastAPI, SQLite, Ollama, or mutation endpoints. Assistant responses are scripted, not generated. No backend environment variable is needed for the public build.
+
+Run and preview the showcase build locally:
+
+```powershell
+npm ci
+npm run build:showcase
+npm run preview
+```
+
+[`vercel.json`](vercel.json) sets Vite, root `.`, install `npm ci`, build `npm run build:showcase`, output `dist`, and an SPA fallback for direct `/app` route loads. Configure **no environment variables** on Vercel; keep `VITE_API_BASE_URL` local-only.
+
+Vercel Hobby is currently free for personal, non-commercial use, with usage limits that can pause deployments. Check its [terms](https://vercel.com/docs/plans/hobby) and [limits](https://vercel.com/docs/limits). No deployment URL exists; Vercel hosts only the frontend, never FastAPI, SQLite, PDFs, embeddings, or Ollama.
+
+**Future authenticated remote mode is not implemented.** It first needs a sanitized copy of the data, app-level auth, read-only API, rate limits, and access revocation. Tailscale Personal currently lists a free plan for up to six users and private device sharing, but network access does not replace app authorization. Do not expose the current backend with Funnel or another public tunnel. [Tailscale pricing](https://tailscale.com/pricing), [sharing](https://tailscale.com/docs/features/sharing), [Funnel](https://tailscale.com/docs/features/tailscale-funnel).
+
 ## Privacy and security
 
 The local workflow stores PDFs, extracted page text, analysis, chats, and models on the user's machine. The launcher binds to loopback and the server constrains Ollama to loopback. Input/schema validation, bounds, generic frontend errors and integrity checks help protect common paths, but the app has no authentication, multi-user isolation, or production security review. Do not expose it to a shared/public network without a separate security design. Local execution does not guarantee host security or a right to redistribute uploaded papers.
 
-The repository ignore rules exclude environment secrets, local databases and journals, uploaded PDFs, extracted text, embeddings, model caches, raw evaluation traces, logs, backups, and source ZIPs. Sanitized aggregate metrics and the two safe landing screenshots are retained. The `.gitignore` cannot remove data already committed to history. The local repository has no prior commit history; no files have been staged or committed.
+The ignore rules exclude secrets, local databases, PDFs, extracted text, embeddings, model caches, raw traces, logs, backups, and ZIPs. Sanitized metrics and safe landing screenshots remain. Ignore rules cannot remove files from Git history.
 
 ## Academic demonstration
 
-1. Open the landing page and `/app`.
-2. Show the corpus and note that source checkouts do not contain the PDFs.
-3. Review a saved NLP analysis and its warnings.
-4. Search a focused query and inspect the source page; similarity is not confidence.
-5. Ask a scoped Assistant question and distinguish extractive fallback from generated output; latest retained diagnostics do not establish reliable Qwen answers.
-6. Restore a recent chat and explain that history is not model memory.
-7. Review a paper comparison and evidence mapping.
-8. Inspect a saved Knowledge graph, Trends run, and research-gap candidates as selected-corpus leads.
-9. Show API-backed Overview counts separately from illustrative Insights charts.
-10. Explain evaluation conditions and limitations.
+1. Open the landing page and `/app`; note that source checkouts contain no private PDFs.
+2. Review NLP warnings and page-linked search results; similarity is not confidence.
+3. Demonstrate saved comparison, Knowledge, Trends, and gap-candidate views as corpus-specific exploratory outputs.
+4. Distinguish API-backed local Overview counts from illustrative Insights charts. Explain that Assistant outputs require evidence review and the latest retained diagnostics do not establish reliable Qwen answers.
 
 ## Contributions and conclusion
 
-ContextIQ integrates document intake, page-aware extraction, conventional NLP, dense retrieval, local inference, saved comparison and corpus exploration in one local workspace. It supports human inspection of candidate evidence; it does not automate scientific judgment. The project's contribution is software integration and exploratory evaluation, not invention of standard NLP algorithms. Deterministic analysis remains useful when the LLM is unavailable or its answer is rejected.
+ContextIQ integrates PDF intake, NLP, retrieval, local inference, and cross-paper exploration. It supports evidence inspection but does not automate scientific judgment or claim new NLP algorithms. Deterministic analysis remains available when local inference is unavailable or rejected.
 
 ## Limitations and future scope
 
@@ -640,11 +652,11 @@ Author name, institution, supervisor, email and profile were not verified and ar
 
 ## GitHub repository preparation
 
-Publishing is not authorized by this task. Git is installed. A local `main` branch is initialized after ignore/privacy checks; there is no prior history or remote, and no files are staged, committed, or pushed. Repository name proposal: **ContextIQ**. Public/private visibility and remote URL are user decisions.
+This repository is connected to `https://github.com/Bodigestanley/ContextIQ_NLP.git`. The local `main` branch and cached `origin/main` tracking ref matched before this deployment preparation. A live remote check could not authenticate in this environment, so the current remote head was not independently confirmed. This task does not stage, commit, push, or deploy changes. Repository visibility and publishing remain unchanged.
 
 **Suggested description:** ContextIQ is a local NLP-powered research intelligence platform for scientific PDF analysis, semantic search, evidence-based RAG, paper comparison, knowledge graphs, topic modeling and research-gap exploration.
 
-**Suggested topics (16):** `natural-language-processing`, `research-intelligence`, `research-paper-analysis`, `semantic-search`, `retrieval-augmented-generation`, `transformers`, `sentence-transformers`, `machine-learning`, `knowledge-graph`, `topic-modeling`, `fastapi`, `react`, `sqlite`, `ollama`, `local-llm`, `academic-project`.
+**Suggested topics:** `natural-language-processing`, `research-paper-analysis`, `semantic-search`, `retrieval-augmented-generation`, `fastapi`, `react`, `ollama`, `academic-project`.
 
 Before publishing, review the proposed file list and confirm the repository URL/account, visibility, licensing preference, and any author details. `.gitignore` does not erase previously committed history.
 
