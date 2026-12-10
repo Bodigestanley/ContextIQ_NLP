@@ -20,7 +20,7 @@ Concept overlap can be lexical rather than conceptual; graph co-occurrence is no
 
 ### Performance and security
 
-Local CPU Qwen generation took roughly 50–68 seconds for generated responses in the Stage 8.1 diagnostic, and prior responses often took longer. First model load/index can be costly. Vite warns about minified hero/chart chunks above 500 kB. The current app has no authentication, role-based access, tenant isolation, or secure multi-user deployment design; keep it on loopback. Private PDFs, extracted text, model cache, local database and `.env` are sensitive files.
+Local CPU Qwen generation took roughly 50 to 68 seconds for generated responses in the Stage 8.1 diagnostic, and prior responses often took longer. First model load/index can be costly. Vite warns about minified hero/chart chunks above 500 kB. Local mode has no authentication and should remain on loopback. Private remote mode adds an identity allow-list and per-user data partitioning but has not received an independent security review; live unauthorized-account verification and extended stress testing remain incomplete. Private PDFs, extracted text, model cache, local database and `.env` are sensitive files.
 
 ## Future work (not implemented)
 
@@ -32,6 +32,6 @@ Local CPU Qwen generation took roughly 50–68 seconds for generated responses i
 6. Add academic metadata extraction with source provenance and human correction.
 7. Test reproducibility and topic/cluster stability across corpus perturbations; obtain expert review of gap candidates.
 8. Profile and optimize CPU inference, model loading, chunking, memory and frontend bundles.
-9. If future multi-user use is required, design authentication, authorization, data isolation, backup and threat-model controls before deployment.
+9. For broader multi-user use, strengthen authentication/authorization, validate data isolation, establish backups, and complete an independent threat model and security review before deployment.
 
 Every item above is future work, not a delivered feature.

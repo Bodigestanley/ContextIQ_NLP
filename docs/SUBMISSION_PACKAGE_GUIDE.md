@@ -16,4 +16,4 @@ The aggregate metrics and charts are not sufficient to reproduce an item-level e
 
 Extract the archive, open PowerShell in its root, and follow `INSTALLATION_GUIDE.md`. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup_contextiq.ps1` when installation is required. The script does not download large models automatically. Start with `START_CONTEXTIQ.bat`; stop with `STOP_CONTEXTIQ.bat`.
 
-The project is local-only and has no authentication. Keep it bound to `127.0.0.1`; do not expose it publicly.
+The default local mode in this package has no authentication. Keep it bound to `127.0.0.1`; do not expose it publicly. A private Tailscale mode exists separately and is not configured by the submission package.

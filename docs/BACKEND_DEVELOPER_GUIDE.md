@@ -142,7 +142,7 @@ RAG_MAX_CONTEXT_CHARS=12000
 RAG_CONTEXT_WINDOW_TOKENS=4096
 ```
 
-Restart the FastAPI backend after changing the environment. The browser receives only connection/model availability and the configured model name, never the Ollama base URL or arbitrary environment values. ContextIQ rejects non-loopback Ollama URLs so document text cannot be sent to a remote server. `num_gpu: 0` is sent on each generation request for CPU inference. RAG uses one process-local generation lock and returns HTTP 429 if another local answer is running.
+Restart the FastAPI backend after changing the environment. The browser receives only connection/model availability and the configured model name, never the Ollama base URL or arbitrary environment values. ContextIQ rejects non-loopback Ollama URLs so document text cannot be sent to a remote server. `num_gpu: 0` is sent on each generation request for CPU inference. RAG uses one process-local generation lock and returns HTTP 429 if another local answer is running. In private remote mode, endpoint-aware request quotas can also return 429 with `Retry-After`.
 
 ### RAG API
 

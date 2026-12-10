@@ -14,7 +14,7 @@ Open `http://127.0.0.1:5173/`. The landing page links to the workspace. Use the 
 2. Choose a `.pdf`; optional title/category can be supplied. Default upload cap is 25 MB.
 3. Wait for extraction state. A `no_text` status can mean the document is scanned or has no selectable text; OCR is not included.
 4. Open the document detail and select page text. Page numbers come from PDF page order.
-5. Do not upload private material to a server exposed beyond your local machine; the app has no authentication.
+5. In local mode, do not expose the unauthenticated server beyond your machine. The private Tailscale demonstration is a separate mode; use only the authorized demonstration workspace for that mode.
 
 ## Run NLP analysis
 

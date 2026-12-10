@@ -137,7 +137,7 @@ The application handles selectable-text PDFs. It provides React routes for a lan
 
 ### 1.5 Expected benefits
 
-ContextIQ reduces repetitive document navigation, offers reusable saved analyses, and makes it easier to inspect source passages. Local storage and inference can support private offline workflows after dependencies/models have been installed. The application is unauthenticated and single-user local software; it should remain loopback-only.
+ContextIQ reduces repetitive document navigation, offers reusable saved analyses, and makes it easier to inspect source passages. The evaluated academic workflow uses local storage and inference in an unauthenticated, single-user mode that should remain loopback-only. A later private Tailscale demonstration mode applies an identity allow-list and per-user data partitioning; it is separate from the evaluated results and has not received an independent production security review.
 
 ## Chapter 2 — Literature Review
 

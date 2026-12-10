@@ -41,7 +41,7 @@ Some backend saved-history and dashboard latency targets remain unproven under C
 
 ## Technology and local operation
 
-Frontend: React 18, React Router DOM 7, Vite 6. Backend: Python 3.11, FastAPI, SQLAlchemy, SQLite, PyMuPDF, NLTK, spaCy, scikit-learn, Sentence Transformers and PyTorch. Optional local inference uses Ollama; no hosted API is configured. Keep services bound to loopback. The app has no authentication and has not undergone public deployment security review.
+Frontend: React 18, React Router DOM 7, Vite 6. Backend: Python 3.11, FastAPI, SQLAlchemy, SQLite, PyMuPDF, NLTK, spaCy, scikit-learn, Sentence Transformers and PyTorch. Optional local inference uses Ollama; no hosted API is configured. Local development is unauthenticated and should stay on loopback. A separate private Tailscale demonstration mode applies an identity allow-list and per-user data partitioning; it has not undergone an independent production security review.
 
 Use [Installation Guide](INSTALLATION_GUIDE.md) and [Demonstration Workflow](DEMO_WORKFLOW.md). `START_CONTEXTIQ.bat` launches/reuses local services; `STOP_CONTEXTIQ.bat` stops launcher-owned processes. `npm run build` followed by `START_CONTEXTIQ.bat -Mode Preview` starts a local preview, not a public production server.
 

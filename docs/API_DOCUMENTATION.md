@@ -1,6 +1,6 @@
 # API Documentation
 
-FastAPI OpenAPI is the executable reference at `http://127.0.0.1:8000/docs` and `/openapi.json`. All routes are local, unauthenticated, and currently use JSON except multipart PDF upload. Exact response schemas are in `backend/app/schemas/` and endpoint modules in `backend/app/api/`.
+FastAPI OpenAPI is the executable reference at `http://127.0.0.1:8000/docs` and `/openapi.json` in local mode. Local routes are unauthenticated and use JSON except multipart PDF upload. In private remote mode, middleware checks the exact Tailscale host and authorized identity and scopes records by owner; rate limits vary by endpoint class. Exact response schemas are in `backend/app/schemas/` and endpoint modules in `backend/app/api/`.
 
 ## Health and dashboard
 
@@ -59,7 +59,7 @@ Search scores are cosine similarity for normalized vectors, not probabilities/co
 | `GET /api/assistant/health` | Assistant health/degraded state. |
 | `POST /api/assistant/chat` | `{ "question": "...", "document_ids": null, "top_k": 5, "minimum_similarity": null }`; question 1–2,000 chars, top K 1–20. |
 
-Response fields include `answer`, generated `citations`, separately labeled `evidence_previews` on abstention, retrieved passage count, configured model, retrieval/generation duration, `grounding_status`, and `insufficient_evidence`. Citation metadata is populated by the backend from retrieved chunks. HTTP 503 indicates unavailable Ollama/model/cache; 504 timeout; 502 rejected model output; 429 another generation is active; 422 input validation. A citation mapping is not proof of semantic entailment. Frontend request timeout is 240 seconds.
+Response fields include `answer`, generated `citations`, separately labeled `evidence_previews` on abstention, retrieved passage count, configured model, retrieval/generation duration, `grounding_status`, and `insufficient_evidence`. Citation metadata is populated by the backend from retrieved chunks. HTTP 503 indicates unavailable Ollama/model/cache; 504 timeout; 502 rejected model output; 429 indicates either a concurrent local generation or a remote rate limit (check `Retry-After` when present); 422 indicates input validation. A citation mapping is not proof of semantic entailment. Frontend request timeout is 240 seconds.
 
 ## Paper comparison
 
@@ -97,7 +97,7 @@ All work endpoints validate readiness, selection size, and source fingerprints. 
 
 ## Error handling and privacy
 
-Request validation returns HTTP 422; missing resources commonly return 404; readiness/conflict states return 409; unexpected exceptions are logged server-side and return a generic 500. The API has no authentication. Avoid sharing document IDs, source content, logs, or local paths in public tickets.
+Request validation returns HTTP 422; missing resources commonly return 404; readiness/conflict states return 409; unexpected exceptions are logged server-side and return a generic 500. Local mode has no authentication. Private remote mode requires the configured host and identity and applies per-user data scoping; HTTP 429 may include `Retry-After`. Avoid sharing document IDs, source content, logs, or local paths in public tickets.
 
 ## Assistant conversation endpoints (Stage 11.8)
 

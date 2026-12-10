@@ -12,13 +12,13 @@
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 [![Local inference](https://img.shields.io/badge/Inference-Ollama%20%7C%20CPU-111111)](https://ollama.com/)
 
-**Verified local snapshot · 10 papers · 571 semantic chunks · 270 automated tests passed**
+**Verified corpus snapshot · 10 research papers · 265 extracted pages · 571 semantic chunks · 270 automated tests passed**
 
 [Overview](#project-overview) · [Features](#implemented-capabilities) · [Architecture](#system-architecture) · [Methodology](#methodology-and-mathematical-foundations) · [Install](#installation-and-running) · [Evaluation](#current-software-test-results) · [Limitations](#10-limitations-and-future-scope) · [Documentation](#documentation-and-references)
 
 </div>
 
-> **Project status (verified 10 December 2026).** Local, showcase, and remote-mode production builds passed with existing Vite large-chunk warnings; `npm audit --audit-level=moderate` reported zero vulnerabilities; `pip check` reported no broken requirements; backend tests passed 237/237 and frontend tests passed 33/33. The original local SQLite database remains unchanged from its verified SHA-256 baseline and passes `PRAGMA integrity_check`. The separate private demonstration workspace contains ten imported papers (265 pages), ten current NLP v2 records, and 571 semantic chunks. The private API and Documents page were verified through the configured HTTPS origin in earlier checks; the current Stage 12.9 cold browser check still observed throttled resources, as recorded below. These checks do not establish scientific correctness or reliable Qwen generation.
+> **Project status (updated 10 December 2026).** Stage 12.9 source changes passed 237 backend tests and 33 frontend tests (270 total); local, showcase, and remote production builds passed; `npm audit` reported zero vulnerabilities; and `pip check` reported no broken requirements. Existing Vite large-chunk warnings remain. The owner reports manually restarting the corrected private backend and confirming that the private workspace works; this is owner confirmation, not an independent post-restart browser acceptance result. Before that restart, a cold browser check recorded throttled resources; extended navigation/stress and live unauthorized-account checks remain incomplete. The private corpus has 10 research papers (265 extracted pages), 10 current remote NLP v2 records, and 571 semantic chunks using 384-dimensional embeddings. Citation mapping does not prove that generated claims are supported. The live Vercel deployment's source commit was not independently verified.
 
 ![ContextIQ desktop landing page](docs/screenshots/landing.png)
 
@@ -43,7 +43,7 @@
 - [Application modules](#6-system-implementation)
 - [Experimental methodology](#7-experimental-methodology)
 - [Historical results](#8-historical-results-and-discussion)
-- [Current Stage 11.8 verification](#stage-118-workspace-and-persistence-verification)
+- [Stage 12.9 rate limiting and deployment status](#stage-129-rate-limiting-and-deployment-status)
 - [Current tests](#current-software-test-results)
 - [Mathematical foundations](#methodology-and-mathematical-foundations)
 - [PDF ingestion and database](#pdf-ingestion-and-database)
@@ -74,30 +74,46 @@ The browser frontend is React with Vite. A Python/FastAPI backend uses SQLAlchem
 
 Local operation reduces the need to send research text to a hosted model, but does not provide authentication, operating-system isolation, security certification, or permission to redistribute uploaded PDFs. ContextIQ is intended for local academic exploration, not public multi-user deployment.
 
+### Project links and application modes
+
+- **Repository:** [Bodigestanley/ContextIQ_NLP](https://github.com/Bodigestanley/ContextIQ_NLP). The local `main` HEAD and cached `origin/main` both resolve to `a9cf120`; live GitHub head access was unavailable during this review.
+- **Public showcase:** [https://context-iq-nlp.vercel.app](https://context-iq-nlp.vercel.app). It is a static, read-only experience using clearly labeled synthetic examples. It does not connect to the private API or local data.
+- **Private demonstration:** authenticated full-stack access through the existing Tailscale private origin, backed by an isolated demonstration database and storage tree on the project owner's computer. The owner reports that the corrected backend was restarted and the workspace is working. That report has not been independently rechecked in a browser after the restart.
+
+The application has three execution modes:
+
+1. **Local full-stack development:** React/Vite frontend, FastAPI, SQLite, local files, NLP/semantic processing, and optional Ollama inference run on the development computer. This is the default developer workflow.
+2. **Public read-only showcase:** the Vercel Hobby deployment serves the frontend and synthetic demonstration data only. Upload, analysis, persistence, and live inference are unavailable in this mode.
+3. **Private authenticated Tailscale demonstration:** FastAPI serves the same-origin frontend and APIs on the owner's computer, while Tailscale provides private access to authorized users. This mode uses the separate demonstration database and files; it does not expose the owner's local research database.
+
+The private demonstration depends on the host computer, FastAPI, Ollama, and Tailscale remaining running and connected. Its live operation is not provided by Vercel.
+
 ## Abstract
 
 Academic literature is growing in scale and technical complexity, making manual discovery of methods, concepts, evidence, and limitations across multiple papers laborious. ContextIQ is a local-first research intelligence prototype that supports these tasks without requiring a paid hosted AI service. It combines PDF organization and page-aware text extraction with scientific text preprocessing, keyword and entity analysis, TF-IDF features, semantic indexing, paper comparison, knowledge discovery, topic and cluster exploration, evidence-linked research-gap candidates, and a retrieval-augmented Assistant.
 
 The frontend uses React and Vite; the Python/FastAPI backend uses SQLAlchemy and SQLite. PyMuPDF extracts selectable text page by page. NLTK, optional spaCy model support, and scikit-learn provide NLP and statistical processing. A pinned `all-MiniLM-L6-v2` Sentence Transformer creates normalized 384-dimensional chunk embeddings. Ollama can run Qwen 2.5 3B locally on CPU. Retrieved passages and database-derived citation metadata are used in the Assistant path. Structural validation can reject malformed output and identifiers that do not map to retrieved evidence, but cannot prove that a generated claim is entailed by a citation.
 
-The inspected local snapshot contains 10 eligible papers, 265 pages, 20 NLP analysis records, and 571 semantic chunks. The automated suite reports 237 backend and 32 frontend tests passing. Earlier small, provisionally labeled retrieval evaluations reported Hit@5 of 0.6471 for TF-IDF and 0.3529 for MiniLM in the Stage 8 baseline. Later diagnostics identified incomplete and unsupported local-Qwen claims; recent real-model checks include safe abstentions and validation failures, so reliable fully supported Qwen answers are not established. ContextIQ is therefore a human-in-the-loop exploration tool, not an autonomous reviewer, scientific novelty detector, or source of verified research conclusions.
+The local snapshot contains 10 eligible papers, 265 extracted pages, 20 versioned NLP analysis records, and 571 semantic chunks. The separate remote demonstration currently has 10 NLP v2 records; the pinned MiniLM model produces 384-dimensional embeddings. The latest automated suite reports 237 backend and 33 frontend tests passing. Earlier small, provisionally labeled retrieval evaluations reported Hit@5 of 0.6471 for TF-IDF and 0.3529 for MiniLM in the Stage 8 baseline. Later diagnostics identified incomplete and unsupported local-Qwen claims; real-model checks include safe abstentions and validation failures, so reliable fully supported Qwen answers are not established. ContextIQ is therefore a human-in-the-loop exploration tool, not an autonomous reviewer, scientific novelty detector, or source of verified research conclusions.
 
 **Keywords:** natural language processing; scientific literature; information retrieval; TF-IDF; sentence embeddings; semantic search; retrieval-augmented generation; evidence traceability; topic modeling; local AI.
 
 ## Project snapshot and scope
 
-The following values describe the inspected development instance on 9 December 2026. The database, uploaded PDFs, extracted text, embeddings, and saved runs are local runtime data; a source checkout does not contain them.
+The following values describe verified corpus and test snapshots as of 10 December 2026. The database, uploaded PDFs, extracted text, embeddings, and saved runs are runtime data; a source checkout does not contain them. Local and private demonstration NLP-record counts refer to different databases and should not be combined.
 
 | Measure | Verified snapshot |
 |---|---:|
 | Research papers / pages | 10 / 265 |
-| NLP analysis records | 20 (older and latest versioned records) |
+| Local NLP analysis records | 20 (versioned records) |
+| Current private demonstration NLP v2 records | 10 |
 | Current semantic indexes / chunks | 10 / 571 |
+| Embedding dimension | 384 |
 | Saved paper comparisons | 13 |
 | Saved Knowledge / Trends / Research Gap runs | 37 / 37 / 52 |
-| Backend / frontend tests | 237 / 32 passed |
-| Total automated tests | 269 passed |
-| Warm workspace transitions ≤200 ms | 28/30 (93.3%) |
+| Backend / frontend tests | 237 / 33 passed |
+| Total automated tests | 270 passed |
+| Warm workspace transitions ≤200 ms | 28/30 (93.3%; historical Stage 11.8 run) |
 | npm audit (moderate or higher) | 0 vulnerabilities |
 | `pip check` / SQLite integrity | clean / `ok` |
 
@@ -166,7 +182,7 @@ The application handles selectable-text PDFs. It provides React routes for a lan
 
 ### 1.5 Expected benefits
 
-ContextIQ reduces repetitive document navigation, offers reusable saved analyses, and makes it easier to inspect source passages. Local storage and inference can support private offline workflows after dependencies/models have been installed. The application is unauthenticated and single-user local software; it should remain loopback-only.
+ContextIQ reduces repetitive document navigation, offers reusable saved analyses, and makes it easier to inspect source passages. The academic baseline uses unauthenticated single-user local mode, which should remain loopback-only. The later private Tailscale demonstration adds identity allow-listing and per-user data partitioning, but is a separate operational demo and has not received an independent security review.
 
 ## 2. Background and Related Work
 
@@ -312,7 +328,7 @@ Five warm read-only API samples in the Stage 8 benchmark measured dashboard over
 
 ## 9. Earlier Testing and Verification
 
-The backend has unit/service tests and API integration tests using temporary databases and files; the suite covers document upload/extraction, NLP capability states, semantic indexing/retrieval, Assistant parsing/validation, and saved intelligence run behavior. A Stage 8.1 regression test covers citation-label-as-factual-content rejection and comparison evidence attribution. The most recent recorded Stage 8.1 checks were 145 backend tests passed, production Vite build passed, zero npm audit vulnerabilities, and no broken Python requirements. Build output included existing `HeroScene` and `BarChart` bundle-size warnings.
+The backend has unit/service tests and API integration tests using temporary databases and files; the suite covers document upload/extraction, NLP capability states, semantic indexing/retrieval, Assistant parsing/validation, and saved intelligence run behavior. A Stage 8.1 regression test covers citation-label-as-factual-content rejection and comparison evidence attribution. At the historical Stage 8.1 checkpoint, 145 backend tests passed, the production Vite build passed, npm audit found zero vulnerabilities, and Python dependencies were consistent. Those earlier counts are retained as historical results; current suite totals are reported in [Current software test results](#current-software-test-results). Build output included the existing `HeroScene` and `BarChart` bundle-size warnings.
 
 Stage 7.6 previously performed a headless Chrome browser workflow: the saved report states that 12 routes loaded, key navigation was exercised, and no browser exceptions/network failures were recorded; it also used an isolated temporary DB for upload/NLP/index/delete. This is historical Stage 7.6 verification, not a current Stage 9 browser test. Stage 8.1 tested HTTP SPA paths and APIs but lacked browser-control runtime, so visual rendering and console behavior were not verified then. The five-passed regression suite does not establish perfect NLP accuracy.
 
@@ -347,14 +363,14 @@ Twenty-eight of 30 warm feature-route transitions met the 200 ms threshold (93.3
 | Check | Latest verified result |
 |---|---|
 | Backend tests | 237 passed, 0 failed |
-| Frontend tests (`npm run test:frontend`) | 32 passed, 0 failed |
-| Total automated tests | 269 passed |
+| Frontend tests (`npm run test:frontend`) | 33 passed, 0 failed |
+| Total automated tests | 270 passed |
 | `npm run build`, `npm run build:showcase`, `npm run build:remote` | Passed; large-chunk warnings remain |
 | `npm audit --audit-level=moderate` | 0 vulnerabilities |
 | Python `pip check` | No broken requirements |
 | SQLite `PRAGMA integrity_check` | `ok` |
-| Browser routes | All 10 research-paper titles rendered on a direct `/app/documents` load; direct heading checks passed for all 11 workspace routes. The earlier broader desktop/mobile pass had no JavaScript exceptions, but its aggressive asset sweep encountered configured HTTP 429 responses. |
-| Mobile landing | 390 px viewport and document width |
+| Browser routes | An earlier browser check loaded all 11 workspace route headings. Before the owner's reported corrected-backend restart, a cold private-workspace browser check observed 12 HTTP 429 responses among 30 resources, including JS chunks and Assistant status. No independent browser acceptance run was performed after restart. |
+| Mobile layout | Earlier 390 px checks are historical; a post-restart route-by-route mobile pass was not completed. |
 
 These are local checks, not a CI badge or a correctness guarantee across operating systems, hardware, or arbitrary PDFs. Test coverage percentage was not measured. See the sanitized [Stage 11.8 metrics](evaluation/sanitized_stage11_8_metrics.json).
 
@@ -618,9 +634,17 @@ The public showcase is deployed at [context-iq-nlp.vercel.app](https://context-i
 
 The next normal local backend startup will add an `owner_id` column to the existing SQLite tables with the value `local` for existing rows. This migration is additive: it does not copy, delete, or rewrite PDF, NLP, embedding, or conversation payloads. A temporary legacy-schema test confirms existing row values survive this migration. The original database was not migrated during this preparation.
 
+## Stage 12.9 rate limiting and deployment status
+
+Stage 12.9 adds endpoint-aware remote rate limiting with separate quotas for authenticated static/SPA requests, status reads, ordinary API reads, writes, uploads, and CPU-intensive jobs. Authenticated static files no longer consume the ordinary API quota. HTTP 429 responses include `Retry-After`; frontend errors explain the wait without presenting rate limiting as backend unavailability. Status and active-job polling is reduced or paused in hidden tabs, and semantic index polling uses a slower interval. Expensive writes and inference requests are not automatically repeated. Host/identity authentication and per-user demonstration-database isolation remain in place.
+
+The owner reports successfully restarting the corrected private backend after the Stage 12.9 changes and confirms that the private workspace is working. This is manual owner confirmation, not an independent post-restart browser acceptance result. Before that restart, a cold browser check observed 12 HTTP 429 responses among 30 resources. Extended navigation/stress testing and live unauthorized-account verification remain incomplete.
+
+The local `main` HEAD and cached `origin/main` both resolve to `a9cf120`, the commit supplied for this review. A live GitHub query could not be authenticated in this environment. The Vercel production URL is documented above, but its deployed commit SHA could not be independently verified because Vercel deployment metadata was unavailable. Do not infer deployment commit linkage from the URL alone.
+
 ### Private remote demonstration
 
-This private demonstration runs on the Windows laptop for a **personal, non-commercial** demonstration. The laptop must remain on and online, with Ollama and the embedding model available. Performance is bounded by that laptop's CPU and network. Vercel continues to host only the public, read-only showcase; private requests do not go through Vercel.
+This private demonstration runs on the host computer for a **personal, non-commercial** demonstration. The host computer, FastAPI, Ollama, and Tailscale must remain running and connected. Performance is bounded by that laptop's CPU and network. Vercel continues to host only the public, read-only showcase; private requests do not go through Vercel.
 
 The prepared design uses Tailscale Serve to provide a private HTTPS origin to tailnet users and forward traffic to FastAPI on `127.0.0.1:8000`. The backend trusts only exact `Tailscale-User-Login` identities and a manually configured exact `.ts.net` hostname. Tailscale documents that Serve removes client-supplied identity headers and recommends keeping the proxied service bound to localhost. Serve is private to the tailnet; **Funnel is not used**. Keep the tailnet ACL limited to the intended users and devices. Tailscale Personal currently lists $0 pricing for up to six users and three ACL groups, for non-commercial use. Avoid its paid-feature trial and do not enter billing details. Plan terms can change; confirm the current [pricing](https://tailscale.com/pricing) before use. [Serve CLI](https://tailscale.com/docs/reference/tailscale-cli/serve), [identity headers](https://tailscale.com/docs/features/tailscale-serve), [Funnel](https://tailscale.com/docs/features/tailscale-funnel).
 
@@ -645,7 +669,7 @@ The corpus import tool is `scripts/import_remote_corpus.py`. From the project ro
 3. In PowerShell, launch only on loopback:
 
    ```powershell
-   Set-Location C:\Users\STANLEY\Downloads\ContextIQ\backend
+   Set-Location .\backend
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
 
@@ -655,15 +679,15 @@ The corpus import tool is `scripts/import_remote_corpus.py`. From the project ro
 
 Remote users can upload selectable-text PDFs (up to the configured 25 MB limit), run NLP/indexing/search, use the Assistant, compare papers, and create knowledge/trend/gap analyses inside their own demonstration partition. SQLite records and files persist on this laptop. Per-user rate limits and an upload limit are applied. The laptop must remain available; there is no hosted backend uptime, backup, OCR, or guaranteed generation quality. Keep the allowlist short and revoke access promptly when no longer needed.
 
-The remote HTTP guard authenticates the exact host and tailnet identity before serving either API responses or SPA files. It separates authenticated static/SPA requests (300/minute), status reads (120/minute), normal API reads (90/minute by default), writes (30/minute), uploads (5/hour), and CPU-heavy jobs (4/minute); the API-read default is configurable with `CONTEXTIQ_REMOTE_MAX_REQUESTS_PER_MINUTE`. Static files do not consume the API concurrency gate. API concurrency remains capped at four, and 429 responses include `Retry-After`. These are conservative application-level process limits, not a distributed limiter; they reset on restart and are intended for this single-host private demo. Status polling now runs only while the tab is visible, and semantic index polling backs off to five seconds (15 seconds while hidden). No expensive write or inference request is automatically retried.
+The remote HTTP guard authenticates the exact host and tailnet identity before serving either API responses or SPA files. It separates authenticated static/SPA requests (300/minute), status reads (120/minute), normal API reads (90/minute by default), writes (30/minute), uploads (5/hour), and CPU-heavy jobs (4/minute); the API-read default is configurable with `CONTEXTIQ_REMOTE_MAX_REQUESTS_PER_MINUTE`. Static files do not consume the API concurrency gate. API concurrency remains capped at four, and 429 responses include `Retry-After`. These are conservative application-level process limits, not a distributed limiter; they reset on restart and are intended for this single-host private demo. Status and active-job polling pauses while tabs are hidden, and semantic index polling backs off to five seconds (15 seconds while hidden). No expensive write or inference request is automatically retried.
 
-Stage 12.9 verification: the automated backend suite passed 237/237, frontend tests passed 33/33, local/showcase/remote builds completed, `npm audit` found zero vulnerabilities, and `pip check` found no broken requirements. A real cold browser load of the configured private workspace returned 30 observed resource responses, including 12 HTTP 429 responses affecting JavaScript chunks and the Assistant status call. The local machine had no listening backend process on port 8000 when checked, and the Tailscale CLI was unavailable, so I could not safely restart/confirm which backend source the existing private proxy forwards to or complete the post-fix browser acceptance run. The limiter fix is covered by isolated security tests; the live browser path still requires a controlled restart and retest before treating this issue as resolved in the private deployment.
+Stage 12.9 verification: the backend suite passed 237/237, frontend tests passed 33/33, local/showcase/remote builds completed, `npm audit` found zero vulnerabilities, and `pip check` found no broken requirements. Before the owner-reported restart, a cold private-workspace browser load returned 30 observed resource responses, including 12 HTTP 429 responses affecting JavaScript chunks and Assistant status. The source-level limiter fix passed isolated security tests. The owner later reported manually restarting the corrected backend and confirmed the workspace works; that report is not independent browser acceptance. Extended desktop/mobile navigation and stress testing, and live unauthorized-account verification, remain incomplete.
 
-The private API and identity check were exercised through the configured private HTTPS origin. This verification does not independently establish tailnet membership, ACL policy, availability outside the tested client, or safe exposure to additional users. No public tunnel was created. Local automated tests cover app-level allowlisting, account data partitioning, cross-origin write rejection, body limits, and fail-closed wildcard configuration. In six exact Assistant cases, two answers were generated with validated citations, one used a validated extractive fallback, two abstained, and one returned a validation failure; this small set does not establish reliable generative accuracy.
+Earlier checks exercised the private API and identity flow through the configured private HTTPS origin. They do not establish tailnet membership, ACL policy, availability outside the tested client, or safe exposure to additional users. No public tunnel was created. Automated tests cover app-level allowlisting, account data partitioning, cross-origin write rejection, body limits, and fail-closed wildcard configuration; live unauthorized-account verification remains incomplete. In six exact Assistant cases, two answers were generated with validated citations, one used a validated extractive fallback, two abstained, and one returned a validation failure; this small set does not establish reliable generative accuracy.
 
 ## Privacy and security
 
-The local workflow stores PDFs, extracted page text, analysis, chats, and models on the user's machine. The launcher binds to loopback and the server constrains Ollama to loopback. Input/schema validation, bounds, generic frontend errors and integrity checks help protect common paths, but the app has no authentication, multi-user isolation, or production security review. Do not expose it to a shared/public network without a separate security design. Local execution does not guarantee host security or a right to redistribute uploaded papers.
+The local workflow stores PDFs, extracted page text, analysis, chats, and models on the user's machine. Local development mode is single-user and unauthenticated; private demonstration mode applies an allow-list and per-user data partitioning but has not received an independent production security review. The launcher binds to loopback and the server constrains Ollama to loopback. Input validation and resource limits address common paths, but extended deployment stress testing and live unauthorized-account verification remain incomplete. Do not expose the local development server to a shared/public network. Local execution does not guarantee host security or a right to redistribute uploaded papers.
 
 The ignore rules exclude secrets, local databases, PDFs, extracted text, embeddings, model caches, raw traces, logs, backups, and ZIPs. Sanitized metrics and safe landing screenshots remain. Ignore rules cannot remove files from Git history.
 
@@ -680,7 +704,7 @@ ContextIQ integrates PDF intake, NLP, retrieval, local inference, and cross-pape
 
 ## Limitations and future scope
 
-The corpus is small and selected, labels are provisional, PDF layout and bibliographic extraction can be inaccurate, entity recognition is noisy, retrieval can miss evidence, and citation mapping is not semantic entailment. Qwen CPU generation can be slow, and reliable fully supported generated answers were not demonstrated by the latest retained results. Trends are corpus-specific; gap candidates need expert review. Large frontend chunks remain, backend latency targets were not established under contention, and the application is unauthenticated. Future research could improve independently judged corpora, scientific PDF parsing, reranking, claim-evidence validation, expert-reviewed gap analysis, accessibility, durable jobs, authentication, and deployment security. These are proposals, not implemented features.
+The corpus is small and selected, labels are provisional, PDF layout and bibliographic extraction can be inaccurate, and NLP extraction may report warnings or miss information. Entity recognition is noisy, retrieval can miss evidence, and citation mapping is not semantic entailment. Qwen CPU generation can be slow; generated answers may be incomplete or insufficiently grounded. Comparison claims can be incomplete and must be checked against cited passages. Trends are corpus-specific; gap candidates need expert review. Large frontend chunks remain and backend latency under extended stress is not established. Extended deployment stress testing and live unauthorized-account verification remain incomplete. Future research could improve independently judged corpora, scientific PDF parsing, reranking, claim-evidence validation, expert-reviewed gap analysis, accessibility, durable jobs, authentication, and deployment security. These are proposals, not implemented features.
 
 ## Documentation and references
 
@@ -697,7 +721,7 @@ Author name, institution, supervisor, email and profile were not verified and ar
 
 ## GitHub repository preparation
 
-This repository is connected to `https://github.com/Bodigestanley/ContextIQ_NLP.git`. The local `main` branch and cached `origin/main` tracking ref matched before this deployment preparation. A live remote check could not authenticate in this environment, so the current remote head was not independently confirmed. This task does not stage, commit, push, or deploy changes. Repository visibility and publishing remain unchanged.
+This repository is [Bodigestanley/ContextIQ_NLP](https://github.com/Bodigestanley/ContextIQ_NLP). The local `main` HEAD and cached `origin/main` both resolve to `a9cf120`, as supplied for this review. A live remote check could not authenticate in this environment. The production Vercel URL is [https://context-iq-nlp.vercel.app](https://context-iq-nlp.vercel.app), but its deployed commit SHA could not be independently verified. This documentation review does not stage, commit, push, or deploy changes.
 
 **Suggested description:** ContextIQ is a local NLP-powered research intelligence platform for scientific PDF analysis, semantic search, evidence-based RAG, paper comparison, knowledge graphs, topic modeling and research-gap exploration.
 

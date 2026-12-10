@@ -38,7 +38,7 @@ Open the Vite URL printed in the frontend terminal (normally `http://127.0.0.1:5
 
 ## 3. Safe demo practices
 
-- The app has no authentication. Keep both services bound to loopback and do not expose them to a network.
+- Local development mode has no authentication. Keep local services bound to loopback and do not expose them to a network. Private remote mode is a separate, allow-listed Tailscale setup.
 - Do not upload a confidential document to a shared or recorded environment.
 - Do not delete existing corpus records during the demo. If demonstrating deletion, use a clearly identified temporary copy and verify the chosen record before deletion.
 - Wait for indexing/analysis jobs to complete before navigating away, then refresh the saved run list if needed.

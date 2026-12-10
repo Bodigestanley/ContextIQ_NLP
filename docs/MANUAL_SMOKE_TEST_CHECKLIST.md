@@ -52,8 +52,8 @@ Use this checklist without deleting any existing research document. The verified
 
 ## Security and project state
 
-- [ ] Keep the backend bound to `127.0.0.1`; there is no authentication.
+- [ ] For local mode, keep the backend bound to `127.0.0.1`; local mode has no authentication.
 - [ ] Do not expose `.env`, SQLite, uploaded PDFs, model cache, or backup files.
-- [ ] Project is local-only and unauthenticated; do not expose it to a LAN or public network.
+- [ ] This checklist covers local mode, which is unauthenticated; do not expose the local server to a LAN or public network.
 - [ ] Use `START_CONTEXTIQ.bat -Mode Preview` only after `npm.cmd run build`; preview uses loopback port 4173 and is not a public production host.
 - [ ] The source package excludes private databases, PDFs, extracted text, models, per-item evaluation artifacts, and logs.

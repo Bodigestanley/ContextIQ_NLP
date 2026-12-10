@@ -61,6 +61,6 @@ Answers describe the current code and experiments. Do not present provisional me
 43. **What is MRR?** Mean reciprocal rank of the first judged relevant result. Report the candidate depth used; Stage 8.1 uses depth up to 100.
 44. **Why is the evaluation provisional?** The 20-question retrieval set has incomplete coding-agent relevance labels and no independent human review; absences from judgments are not negatives.
 45. **Why do 145 passing backend tests not mean 100% accuracy?** Tests validate code paths and invariants with controlled cases. NLP relevance, NER correctness, claim entailment, and scientific novelty require separate representative, independently reviewed data.
-46. **What security limitation matters most?** There is no authentication or tenant isolation, so the app should remain loopback-only and local files must be protected.
+46. **What security limitation matters most?** Local mode is unauthenticated and should stay on loopback. Private Tailscale mode adds identity allow-listing and per-user data partitioning, but live unauthorized-account testing and independent security review remain incomplete; local files must still be protected.
 47. **What is a safe demo fallback?** Use saved Stage 8/8.1 JSON results and clearly identify them as historical; do not imply a live Qwen answer if generation abstains/errors.
 48. **What is the next evidence-focused improvement?** Build a larger independently annotated retrieval/claim-support benchmark and evaluate retrieval and guarded RAG without repeatedly tuning on the final set.

@@ -2,7 +2,7 @@
 
 ## Scope and implementation boundary
 
-ContextIQ is a local-first, single-user web app. The frontend is an SPA; FastAPI exposes JSON/multipart APIs; SQLAlchemy stores application records in SQLite; PDF and extracted-page JSON files are stored locally. NLP, sentence embedding, and LLM inference use local libraries/services. There is no external vector database, cloud backend, or durable distributed job queue.
+The local development app is a local-first, single-user workflow. The frontend is an SPA; FastAPI exposes JSON/multipart APIs; SQLAlchemy stores application records in SQLite; PDF and extracted-page JSON files are stored locally. NLP, sentence embedding, and LLM inference use local libraries/services. A separate private Tailscale mode serves the same application with identity allow-listing and per-user storage/database scoping. There is no external vector database, cloud backend, or durable distributed job queue.
 
 ## Component responsibilities
 
@@ -47,7 +47,7 @@ Assistant chat generation is synchronous with a process-local lock and calls Oll
 
 ## Interface and security boundaries
 
-The frontend defaults to `http://127.0.0.1:8000` and the Vite server normally listens at `http://127.0.0.1:5173`. Backend CORS origins are configured. The Ollama adapter requires a loopback endpoint; text is not sent to a hosted model API. The service does not have authentication, user/tenant isolation, or a public deployment boundary. Keep both services on loopback and protect local database/PDF/cache files.
+In local mode, the frontend uses the local API at `http://127.0.0.1:8000` and Vite normally listens at `http://127.0.0.1:5173`; this mode is unauthenticated and should stay on loopback. Private remote mode serves the frontend and API through the preconfigured Tailscale identity proxy, checks an exact host and allow-listed identity, and scopes data by owner in a separate database/storage tree. The Ollama adapter remains loopback-only; document text is not sent to a hosted model API. The private mode has not received an independent production security review.
 
 ## Diagram source and export
 
