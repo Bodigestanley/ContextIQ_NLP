@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Check, GitCompareArrows, Minus, Plus, Scale, Sparkl
 import { demoDocuments } from '../../data/demoData.js'
 import { DemoNotice, EmptyState, PageIntro, Panel, StatusBadge } from '../../components/workspace/WorkspaceUI.jsx'
 import { apiErrorMessage, comparisonApi } from '../../services/documentsApi.js'
-import { requireItems } from '../../services/apiErrors.js'
+import { requireItems, retryAfterMs } from '../../services/apiErrors.js'
 import { hasWorkspacePreference, readWorkspacePreference, useWorkspacePreference } from '../../services/workspacePreferences.js'
 
 const comparisons = {
@@ -77,6 +77,7 @@ export default function ComparePage() {
     let delay = 2500
     let timer
     const poll = async () => {
+      if (document.visibilityState !== 'visible') { timer = window.setTimeout(poll, 5000); return }
       if (!active || inFlight) return
       inFlight = true
       try {
@@ -90,7 +91,7 @@ export default function ComparePage() {
         if (['queued', 'processing'].includes(next.status)) delay = 2500
         else setComparisonHistory(previous => [next, ...previous.filter(item => item.comparison_id !== next.comparison_id)])
       } catch (error) {
-        if (active && !controller.signal.aborted) { setActualError(apiErrorMessage(error)); delay = Math.min(delay * 2, 15000) }
+        if (active && !controller.signal.aborted) { setActualError(apiErrorMessage(error)); delay = Math.max(Math.min(delay * 2, 15000), retryAfterMs(error)) }
       } finally {
         inFlight = false
         if (active && !controller.signal.aborted && ['queued', 'processing'].includes(activeComparison.status)) timer = window.setTimeout(poll, delay)

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ArrowDownWideNarrow, BookOpenText, Check, ChevronDown, ChevronUp, CircleHelp, GitBranch, LoaderCircle, Network, Play, RefreshCw, Search, Sparkles, Users, ZoomIn, ZoomOut } from 'lucide-react'
 import { EmptyState, PageIntro, Panel, StatusBadge } from '../../components/workspace/WorkspaceUI.jsx'
 import { apiErrorMessage, knowledgeApi } from '../../services/documentsApi.js'
-import { requireItems } from '../../services/apiErrors.js'
+import { requireItems, retryAfterMs } from '../../services/apiErrors.js'
 import { hasWorkspacePreference, readWorkspacePreference, useWorkspacePreference } from '../../services/workspacePreferences.js'
 import '../../styles/knowledge.css'
 
@@ -225,6 +225,7 @@ export default function KnowledgePage() {
     let delay = 2500
     let timer
     const poll = async () => {
+      if (document.visibilityState !== 'visible') { timer = window.setTimeout(poll, 5000); return }
       if (!active || inFlight) return
       inFlight = true
       try {
@@ -250,7 +251,7 @@ export default function KnowledgePage() {
         setGraph(savedGraph)
         setError('')
       } catch (err) {
-        if (active && !controller.signal.aborted) { setError(apiErrorMessage(err)); delay = Math.min(delay * 2, 15000) }
+        if (active && !controller.signal.aborted) { setError(apiErrorMessage(err)); delay = Math.max(Math.min(delay * 2, 15000), retryAfterMs(err)) }
       } finally {
         inFlight = false
         if (active && !controller.signal.aborted && ['queued', 'processing'].includes(run.status)) timer = window.setTimeout(poll, delay)

@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Scatte
 import { Activity, AlertTriangle, BookOpenText, CalendarDays, CircleHelp, LoaderCircle, Play, RefreshCw, Search, Sparkles } from 'lucide-react'
 import { EmptyState, PageIntro, Panel } from '../../components/workspace/WorkspaceUI.jsx'
 import { apiErrorMessage, trendsApi } from '../../services/documentsApi.js'
-import { requireItems } from '../../services/apiErrors.js'
+import { requireItems, retryAfterMs } from '../../services/apiErrors.js'
 import { clampTrendCount, trendControlLimits } from '../../services/trendConstraints.js'
 import { hasWorkspacePreference, readWorkspacePreference, useWorkspacePreference } from '../../services/workspacePreferences.js'
 import '../../styles/trends.css'
@@ -127,6 +127,7 @@ export default function TrendsPage() {
     let delay = 2000
     let timer
     const poll = async () => {
+      if (document.visibilityState !== 'visible') { timer = window.setTimeout(poll, 5000); return }
       if (!active || inFlight) return
       inFlight = true
       try {
@@ -144,7 +145,7 @@ export default function TrendsPage() {
       } catch (err) {
         if (active && !controller.signal.aborted) {
           setError(apiErrorMessage(err))
-          delay = Math.min(delay * 2, 15000)
+          delay = Math.max(Math.min(delay * 2, 15000), retryAfterMs(err))
         }
       } finally {
         inFlight = false

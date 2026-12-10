@@ -20,6 +20,10 @@ test('server failures do not expose response internals', () => {
   assert.equal(apiErrorMessage({ response: { status: 500, data: { detail: 'C:\\private\\traceback.py:100' } } }), 'The server could not complete this request. Please retry.')
 })
 
+test('rate-limit responses show the retry delay without implying the backend is offline', () => {
+  assert.match(apiErrorMessage({ response: { status: 429, headers: { 'retry-after': '12' }, data: { detail: { code: 'rate_limited' } } } }), /try again in 12 seconds/i)
+})
+
 test('timeouts and network failures have distinct user messages', () => {
   assert.match(apiErrorMessage({ code: 'ECONNABORTED' }), /timed out/i)
   assert.match(apiErrorMessage({ request: {} }), /backend is currently unavailable/i)

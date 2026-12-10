@@ -1,4 +1,15 @@
+export function retryAfterMs(error, fallback = 0) {
+  const seconds = Number(error?.response?.headers?.['retry-after'] || error?.response?.data?.detail?.retry_after)
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, 60 * 60 * 1000) : fallback
+}
+
 export function apiErrorMessage(error) {
+  if (error?.response?.status === 429) {
+    const retry = Number(error.response.headers?.['retry-after'] || error.response.data?.detail?.retry_after)
+    return Number.isFinite(retry) && retry > 0
+      ? `ContextIQ is handling several requests. Your saved data is unchanged; try again in ${Math.ceil(retry)} seconds.`
+      : 'ContextIQ is handling several requests. Your saved data is unchanged; please try again shortly.'
+  }
   const detail = error?.response?.data?.detail
   if (detail && typeof detail === 'object') {
     if (typeof detail.message === 'string' && detail.message.trim()) return detail.message

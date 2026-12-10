@@ -48,6 +48,10 @@ def _remote_configuration_error() -> str | None:
 
 def _allow_rate(table: dict[str, list[float]], key: str, maximum: int, period: int = 60) -> bool:
     now = time.monotonic()
+    # Expire old identities too, so the in-memory limiter stays bounded over time.
+    for old_key in list(table):
+        if old_key != key and (not table[old_key] or now - table[old_key][-1] >= max(period, 3600)):
+            table.pop(old_key, None)
     recent = [stamp for stamp in table.get(key, []) if now - stamp < period]
     if len(recent) >= maximum:
         table[key] = recent
@@ -55,6 +59,11 @@ def _allow_rate(table: dict[str, list[float]], key: str, maximum: int, period: i
     recent.append(now)
     table[key] = recent
     return True
+
+
+def _retry_after(table: dict[str, list[float]], key: str, period: int = 60) -> int:
+    recent = table.get(key, [])
+    return max(1, int(period - (time.monotonic() - recent[0]))) if recent else 1
 
 
 def create_app(initialize_database: bool = True) -> FastAPI:
@@ -98,15 +107,23 @@ def create_app(initialize_database: bool = True) -> FastAPI:
         if identity not in settings.remote_allowed_users:
             return JSONResponse(status_code=401, content={"detail": "Access is limited to authorized demonstration users."})
         request.state.contextiq_owner_id = identity
-        now = time.monotonic()
-        if not _allow_rate(_REMOTE_REQUESTS, identity, settings.remote_max_requests_per_minute):
-            return JSONResponse(status_code=429, content={"detail": "Request rate limit reached. Wait briefly and retry."})
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        path = request.url.path
+        is_static = request.method in {"GET", "HEAD"} and not path.startswith("/api/")
+        is_status = path in {"/api/health", "/api/assistant/status", "/api/assistant/models", "/api/assistant/health", "/api/semantic/model-status"}
+        is_write = request.method in {"POST", "PUT", "PATCH", "DELETE"}
+        bucket = "static" if is_static else "status" if is_status else "write" if is_write else "read"
+        limit = {"static": 300, "status": 120, "read": settings.remote_max_requests_per_minute, "write": 30}[bucket]
+        bucket_key = f"{identity}:{bucket}"
+        if not _allow_rate(_REMOTE_REQUESTS, bucket_key, limit):
+            retry = _retry_after(_REMOTE_REQUESTS, bucket_key)
+            logger.warning("remote_request_throttled category=%s retry_after=%s", bucket, retry)
+            return JSONResponse(status_code=429, headers={"Retry-After": str(retry)}, content={"detail": {"code": "rate_limited", "message": "Too many requests. Your saved workspace is unchanged; please wait before retrying.", "retry_after": retry}})
+        if is_write:
             origin = request.headers.get("origin")
             expected_origin = f"https://{host}"
             if origin != expected_origin:
                 return JSONResponse(status_code=403, content={"detail": "Cross-origin write requests are not allowed."})
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        if is_write:
             content_length = request.headers.get("content-length")
             max_body = settings.max_upload_size_bytes + 1024 * 1024 if request.url.path.endswith("/upload") else 1024 * 1024
             if content_length:
@@ -115,16 +132,20 @@ def create_app(initialize_database: bool = True) -> FastAPI:
                         return JSONResponse(status_code=413, content={"detail": "Request body exceeds the configured limit."})
                 except ValueError:
                     return JSONResponse(status_code=400, content={"detail": "Invalid request size."})
-            if request.url.path.endswith("/upload") and not _allow_rate(_REMOTE_UPLOADS, identity, 5, 3600):
-                return JSONResponse(status_code=429, content={"detail": "Upload limit reached. Try again later."})
+            if path.endswith("/upload") and not _allow_rate(_REMOTE_UPLOADS, identity, 5, 3600):
+                retry = _retry_after(_REMOTE_UPLOADS, identity, 3600)
+                return JSONResponse(status_code=429, headers={"Retry-After": str(retry)}, content={"detail": {"code": "rate_limited", "message": "Upload limit reached. Try again later.", "retry_after": retry}})
             if request.url.path in {"/api/nlp/corpus/tfidf", "/api/assistant/chat", "/api/semantic/search", "/api/comparisons", "/api/knowledge/extract"} or request.url.path.endswith("/analyze") or "/semantic/index/" in request.url.path:
                 if not _allow_rate(_REMOTE_JOBS, identity, 4, 60):
-                    return JSONResponse(status_code=429, content={"detail": "Local processing is busy. Wait before starting another operation."})
+                    retry = _retry_after(_REMOTE_JOBS, identity)
+                    return JSONResponse(status_code=429, headers={"Retry-After": str(retry)}, content={"detail": {"code": "rate_limited", "message": "Local processing is busy. Wait before starting another operation.", "retry_after": retry}})
         global _REMOTE_ACTIVE_REQUESTS
-        with _REMOTE_ACTIVE_LOCK:
-            if _REMOTE_ACTIVE_REQUESTS >= 4:
-                return JSONResponse(status_code=429, content={"detail": "The local demonstration host is busy. Retry shortly."})
-            _REMOTE_ACTIVE_REQUESTS += 1
+        counted = not is_static
+        if counted:
+            with _REMOTE_ACTIVE_LOCK:
+                if _REMOTE_ACTIVE_REQUESTS >= 4:
+                    return JSONResponse(status_code=429, headers={"Retry-After": "5"}, content={"detail": {"code": "rate_limited", "message": "The local demonstration host is busy. Retry shortly.", "retry_after": 5}})
+                _REMOTE_ACTIVE_REQUESTS += 1
         try:
             if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
                 body = bytearray()
@@ -146,8 +167,9 @@ def create_app(initialize_database: bool = True) -> FastAPI:
             response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "no-cache"
             return response
         finally:
-            with _REMOTE_ACTIVE_LOCK:
-                _REMOTE_ACTIVE_REQUESTS -= 1
+            if counted:
+                with _REMOTE_ACTIVE_LOCK:
+                    _REMOTE_ACTIVE_REQUESTS -= 1
     application.include_router(health_router)
     application.include_router(documents_router)
     application.include_router(nlp_router)

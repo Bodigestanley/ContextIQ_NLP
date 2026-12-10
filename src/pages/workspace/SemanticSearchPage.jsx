@@ -53,8 +53,15 @@ export default function SemanticSearchPage() {
   const hasActiveJobs = indexes.some(item => item.status === 'pending' || item.status === 'indexing')
   useEffect(() => {
     if (!hasActiveJobs) return undefined
-    const timer = window.setInterval(loadIndexList, 1500)
-    return () => window.clearInterval(timer)
+    let timer
+    const poll = () => {
+      window.clearTimeout(timer)
+      if (document.visibilityState === 'visible') loadIndexList()
+      timer = window.setTimeout(poll, document.visibilityState === 'visible' ? 5000 : 15000)
+    }
+    timer = window.setTimeout(poll, 5000)
+    document.addEventListener('visibilitychange', poll)
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', poll) }
   }, [hasActiveJobs, loadIndexList])
 
   const selectableDocuments = useMemo(() => indexes.filter(item => item.has_extracted_text), [indexes])

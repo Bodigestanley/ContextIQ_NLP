@@ -45,7 +45,7 @@ export default function WorkspaceLayout(){
   const serviceState=useServiceStatus()
   const assistantStatus=serviceState.value
   const location=useLocation(),title=titles[location.pathname]||'Research Workspace'
-  useEffect(()=>{refreshServiceStatus();if(IS_SHOWCASE_MODE)return undefined;const timer=window.setInterval(refreshServiceStatus,30000);return()=>window.clearInterval(timer)},[])
+  useEffect(()=>{refreshServiceStatus();if(IS_SHOWCASE_MODE)return undefined;let timer;const tick=()=>{if(document.visibilityState==='visible')refreshServiceStatus()};timer=window.setInterval(tick,60000);document.addEventListener('visibilitychange',tick);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',tick)}},[])
   useEffect(()=>subscribeRequestCacheErrors(()=>setBackgroundRefreshError('A background refresh failed. The last saved view is still shown.')),[])
   useEffect(()=>{localStorage.setItem('contextiq.sidebar-collapsed',String(collapsed))},[collapsed])
   useEffect(()=>{

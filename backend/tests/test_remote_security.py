@@ -218,4 +218,10 @@ def test_remote_rate_limit_is_enforced_per_authorized_identity(monkeypatch):
         "tailscale-user-login": "limited@example.test",
     }
     assert client.get("/", headers=headers).status_code == 200
-    assert client.get("/", headers=headers).status_code == 429
+    assert client.get("/app/search", headers=headers).status_code == 200
+    assert client.get("/", headers=headers).status_code == 200
+    assert client.get("/api/not-a-route", headers=headers).status_code == 404
+    limited = client.get("/api/not-a-route", headers=headers)
+    assert limited.status_code == 429
+    assert int(limited.headers["retry-after"]) >= 1
+    assert limited.json()["detail"]["code"] == "rate_limited"

@@ -83,6 +83,7 @@ export default function AssistantPage() {
     let active = true
     let timer
     const load = async () => {
+      if (document.visibilityState !== 'visible') { timer = window.setTimeout(load, 5000); return }
       try {
         const data = await assistantApi.messages(conversationId, { offset: 0, limit: 100 }, false)
         if (!active) return
@@ -92,7 +93,7 @@ export default function AssistantPage() {
         setMessages(loaded)
         const processing = loaded.some(item => item.status === 'processing')
         setLocalBusy(processing)
-        if (processing) timer = window.setTimeout(load, 2000)
+        if (processing) timer = window.setTimeout(load, 3000)
       } catch (error) { if (active) setConversationError(apiErrorMessage(error)) }
     }
     load()
