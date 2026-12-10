@@ -1,9 +1,9 @@
 import axios from 'axios'
-import { IS_SHOWCASE_MODE } from './appMode.js'
+import { IS_SHOWCASE_MODE, IS_REMOTE_MODE } from './appMode.js'
 import { apiErrorMessage } from './apiErrors.js'
 import { cacheRequestValue, cachedRequest, invalidateRequestCache, peekCached, requestCacheKey } from './requestCache.js'
 
-export const API_BASE_URL = IS_SHOWCASE_MODE ? null : (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000')
+export const API_BASE_URL = IS_SHOWCASE_MODE || IS_REMOTE_MODE ? null : (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000')
 export const apiClient = axios.create({ ...(API_BASE_URL ? { baseURL: API_BASE_URL } : {}), timeout: 30000 })
 apiClient.interceptors.request.use(config => {
   if (IS_SHOWCASE_MODE) {

@@ -5,9 +5,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.session import Base
 from app.models.document import utc_now
+from app.models.ownership import OwnedRecord
 
 
-class AssistantConversation(Base):
+class AssistantConversation(OwnedRecord, Base):
     __tablename__ = "assistant_conversations"
     __table_args__ = (Index("ix_assistant_conversations_activity", "updated_at"),)
 
@@ -17,7 +18,7 @@ class AssistantConversation(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
 
 
-class AssistantMessage(Base):
+class AssistantMessage(OwnedRecord, Base):
     __tablename__ = "assistant_messages"
     __table_args__ = (
         UniqueConstraint("client_message_id", name="uq_assistant_message_client_id"),

@@ -7,8 +7,9 @@
     "dev": "vite --configLoader runner",
     "build": "vite build --configLoader runner",
     "build:showcase": "vite build --configLoader runner --mode showcase",
+    "build:remote": "vite build --configLoader runner --mode remote",
     "preview": "vite preview --configLoader runner",
-    "test:frontend": "node --test tests/frontend/apiErrors.test.js tests/frontend/workspaceStyles.test.js tests/frontend/requestCache.test.js tests/frontend/workspacePreferences.test.js tests/frontend/assistantSource.test.js"
+    "test:frontend": "node --test tests/frontend/apiErrors.test.js tests/frontend/workspaceStyles.test.js tests/frontend/requestCache.test.js tests/frontend/workspacePreferences.test.js tests/frontend/assistantSource.test.js tests/frontend/appMode.test.js tests/frontend/trendConstraints.test.js"
   },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",

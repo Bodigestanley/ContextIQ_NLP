@@ -144,7 +144,7 @@ def delete_document(document_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=409, detail="Wait for semantic indexing to finish before deleting this document.")
 
     file_paths = [safe_storage_path(document.file_path), safe_storage_path(document.extracted_text_path)]
-    trash = settings.storage_dir / ".trash"
+    trash = settings.active_storage_dir / ".trash"
     trash.mkdir(parents=True, exist_ok=True)
     quarantined: list[tuple[Path, Path]] = []
     try:

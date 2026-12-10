@@ -1,10 +1,13 @@
 import logging
+import threading
+import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.encoders import jsonable_encoder
 
 from app.api.documents import router as documents_router
@@ -22,6 +25,36 @@ from app.database.session import init_db
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("contextiq")
+_REMOTE_REQUESTS: dict[str, list[float]] = {}
+_REMOTE_UPLOADS: dict[str, list[float]] = {}
+_REMOTE_JOBS: dict[str, list[float]] = {}
+_REMOTE_ACTIVE_REQUESTS = 0
+_REMOTE_ACTIVE_LOCK = threading.Lock()
+
+
+def _remote_configuration_error() -> str | None:
+    if not settings.remote_mode:
+        return None
+    if not settings.remote_allowed_users:
+        return "CONTEXTIQ_REMOTE_ALLOWED_USERS must contain at least one exact account email."
+    if not settings.remote_allowed_hosts or any("*" in host or not host.endswith(".ts.net") for host in settings.remote_allowed_hosts):
+        return "CONTEXTIQ_REMOTE_ALLOWED_HOSTS must contain exact Tailscale HTTPS hostnames ending in .ts.net."
+    if any("@" not in email or email in {"*", "all"} for email in settings.remote_allowed_users):
+        return "Remote authorization requires exact email identities; wildcard entries are forbidden."
+    if settings.max_upload_size_mb < 1 or settings.max_upload_size_mb > 25:
+        return "Remote upload limit must be between 1 and 25 MB."
+    return None
+
+
+def _allow_rate(table: dict[str, list[float]], key: str, maximum: int, period: int = 60) -> bool:
+    now = time.monotonic()
+    recent = [stamp for stamp in table.get(key, []) if now - stamp < period]
+    if len(recent) >= maximum:
+        table[key] = recent
+        return False
+    recent.append(now)
+    table[key] = recent
+    return True
 
 
 def create_app(initialize_database: bool = True) -> FastAPI:
@@ -37,15 +70,84 @@ def create_app(initialize_database: bool = True) -> FastAPI:
         title=settings.application_name,
         version=settings.version,
         description="Local-first research document storage and PDF text extraction API.",
+        docs_url=None if settings.remote_mode else "/docs",
+        redoc_url=None if settings.remote_mode else "/redoc",
+        openapi_url=None if settings.remote_mode else "/openapi.json",
         lifespan=lifespan,
     )
-    application.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization"],
-    )
+    configuration_error = _remote_configuration_error()
+    if configuration_error:
+        raise RuntimeError(configuration_error)
+    if not settings.remote_mode:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Content-Type", "Authorization"],
+        )
+
+    @application.middleware("http")
+    async def remote_access_guard(request: Request, call_next):
+        if not settings.remote_mode:
+            return await call_next(request)
+        host = request.headers.get("host", "").split(":", 1)[0].lower()
+        if host not in settings.remote_allowed_hosts:
+            return JSONResponse(status_code=421, content={"detail": "This host is not authorized."})
+        identity = request.headers.get("tailscale-user-login", "").strip().lower()
+        if identity not in settings.remote_allowed_users:
+            return JSONResponse(status_code=401, content={"detail": "Access is limited to authorized demonstration users."})
+        request.state.contextiq_owner_id = identity
+        now = time.monotonic()
+        if not _allow_rate(_REMOTE_REQUESTS, identity, settings.remote_max_requests_per_minute):
+            return JSONResponse(status_code=429, content={"detail": "Request rate limit reached. Wait briefly and retry."})
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            origin = request.headers.get("origin")
+            expected_origin = f"https://{host}"
+            if origin != expected_origin:
+                return JSONResponse(status_code=403, content={"detail": "Cross-origin write requests are not allowed."})
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            content_length = request.headers.get("content-length")
+            max_body = settings.max_upload_size_bytes + 1024 * 1024 if request.url.path.endswith("/upload") else 1024 * 1024
+            if content_length:
+                try:
+                    if int(content_length) > max_body:
+                        return JSONResponse(status_code=413, content={"detail": "Request body exceeds the configured limit."})
+                except ValueError:
+                    return JSONResponse(status_code=400, content={"detail": "Invalid request size."})
+            if request.url.path.endswith("/upload") and not _allow_rate(_REMOTE_UPLOADS, identity, 5, 3600):
+                return JSONResponse(status_code=429, content={"detail": "Upload limit reached. Try again later."})
+            if request.url.path in {"/api/nlp/corpus/tfidf", "/api/assistant/chat", "/api/semantic/search", "/api/comparisons", "/api/knowledge/extract"} or request.url.path.endswith("/analyze") or "/semantic/index/" in request.url.path:
+                if not _allow_rate(_REMOTE_JOBS, identity, 4, 60):
+                    return JSONResponse(status_code=429, content={"detail": "Local processing is busy. Wait before starting another operation."})
+        global _REMOTE_ACTIVE_REQUESTS
+        with _REMOTE_ACTIVE_LOCK:
+            if _REMOTE_ACTIVE_REQUESTS >= 4:
+                return JSONResponse(status_code=429, content={"detail": "The local demonstration host is busy. Retry shortly."})
+            _REMOTE_ACTIVE_REQUESTS += 1
+        try:
+            if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+                body = bytearray()
+                async for chunk in request.stream():
+                    body.extend(chunk)
+                    if len(body) > max_body:
+                        return JSONResponse(status_code=413, content={"detail": "Request body exceeds the configured limit."})
+                cached_body = bytes(body)
+                request._body = cached_body
+
+                async def replay_body():
+                    return {"type": "http.request", "body": cached_body, "more_body": False}
+
+                request._receive = replay_body
+            response = await call_next(request)
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "no-cache"
+            return response
+        finally:
+            with _REMOTE_ACTIVE_LOCK:
+                _REMOTE_ACTIVE_REQUESTS -= 1
     application.include_router(health_router)
     application.include_router(documents_router)
     application.include_router(nlp_router)
@@ -56,6 +158,31 @@ def create_app(initialize_database: bool = True) -> FastAPI:
     application.include_router(trends_router)
     application.include_router(research_gaps_router)
     application.include_router(dashboard_router)
+
+    if settings.remote_mode:
+        frontend_dist = Path(__file__).resolve().parents[2] / "dist"
+        if not (frontend_dist / "index.html").is_file():
+            raise RuntimeError(f"Remote mode requires the production frontend build at {frontend_dist}")
+
+        async def api_not_found(_: Request):
+            return JSONResponse(status_code=404, content={"detail": "API endpoint not found."})
+
+        async def frontend_route(path: str = ""):
+            root = frontend_dist.resolve()
+            candidate = (root / path).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                return JSONResponse(status_code=404, content={"detail": "Not found."})
+            if candidate.is_file():
+                return FileResponse(candidate)
+            if Path(path).suffix:
+                return JSONResponse(status_code=404, content={"detail": "Not found."})
+            return FileResponse(root / "index.html")
+
+        application.add_route("/api/{path:path}", api_not_found, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+        application.add_api_route("/", frontend_route, methods=["GET"], include_in_schema=False)
+        application.add_api_route("/{path:path}", frontend_route, methods=["GET"], include_in_schema=False)
 
     @application.exception_handler(RequestValidationError)
     async def validation_error_handler(_: Request, exc: RequestValidationError):

@@ -180,8 +180,8 @@ def test_interrupted_messages_are_recovered_on_database_startup(tmp_path):
     engine = create_engine(f"sqlite:///{(tmp_path / 'interrupted.db').as_posix()}")
     Base.metadata.create_all(engine)
     with engine.begin() as connection:
-        connection.execute(text("INSERT INTO assistant_conversations (id,title,created_at,updated_at) VALUES ('chat','Question','2025-01-01','2025-01-01')"))
-        connection.execute(text("INSERT INTO assistant_messages (id,conversation_id,role,content,status,created_at) VALUES ('m','chat','user','Question','processing','2025-01-01')"))
+        connection.execute(text("INSERT INTO assistant_conversations (id,title,created_at,updated_at,owner_id) VALUES ('chat','Question','2025-01-01','2025-01-01','local')"))
+        connection.execute(text("INSERT INTO assistant_messages (id,conversation_id,role,content,status,created_at,owner_id) VALUES ('m','chat','user','Question','processing','2025-01-01','local')"))
     _migrate_assistant_chat_tables(engine)
     _migrate_assistant_chat_tables(engine)
     with engine.connect() as connection:

@@ -5,9 +5,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.session import Base
 from app.models.document import utc_now
+from app.models.ownership import OwnedRecord
 
 
-class PaperComparison(Base):
+class PaperComparison(OwnedRecord, Base):
     __tablename__ = "paper_comparisons"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)

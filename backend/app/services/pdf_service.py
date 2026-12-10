@@ -38,7 +38,7 @@ def clean_original_filename(filename: str | None) -> str:
 
 
 def safe_storage_path(relative_path: str) -> Path:
-    root = settings.storage_dir.resolve()
+    root = settings.active_storage_dir.resolve()
     target = (root / relative_path).resolve()
     try:
         target.relative_to(root)
@@ -54,14 +54,18 @@ async def store_pdf(upload: UploadFile, db: Session, title: str | None, category
     if upload.content_type not in PDF_MIME_TYPES:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="The uploaded file must use a PDF MIME type")
 
-    settings.upload_dir.mkdir(parents=True, exist_ok=True)
-    settings.extracted_text_dir.mkdir(parents=True, exist_ok=True)
+    owner_id = db.info.get("contextiq_owner_id", "local")
+    prefix = settings.owner_storage_prefix(owner_id)
+    owner_upload_dir = settings.active_storage_dir / prefix / "uploads" if prefix else settings.upload_dir
+    owner_text_dir = settings.active_storage_dir / prefix / "extracted_text" if prefix else settings.extracted_text_dir
+    owner_upload_dir.mkdir(parents=True, exist_ok=True)
+    owner_text_dir.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
     pdf_path: Path | None = None
     text_path: Path | None = None
 
     try:
-        with tempfile.NamedTemporaryFile(prefix="upload-", suffix=".part", dir=settings.upload_dir, delete=False) as temp:
+        with tempfile.NamedTemporaryFile(prefix="upload-", suffix=".part", dir=owner_upload_dir, delete=False) as temp:
             temporary_path = Path(temp.name)
             size = 0
             while True:
@@ -118,8 +122,8 @@ async def store_pdf(upload: UploadFile, db: Session, title: str | None, category
         has_text = bool(full_text.strip())
         document_id = str(uuid4())
         stored_filename = f"{document_id}.pdf"
-        pdf_relative = f"uploads/{stored_filename}"
-        text_relative = f"extracted_text/{document_id}.json"
+        pdf_relative = f"{prefix}uploads/{stored_filename}"
+        text_relative = f"{prefix}extracted_text/{document_id}.json"
         pdf_path = safe_storage_path(pdf_relative)
         text_path = safe_storage_path(text_relative)
         title_value = (title or "").strip() or Path(original_filename).stem

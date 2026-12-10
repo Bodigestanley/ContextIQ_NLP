@@ -88,7 +88,13 @@ def semantic_model_status():
 
 def _queue_index(document_id: str, force: bool, background_tasks: BackgroundTasks, db: Session):
     document = _document_or_404(document_id, db)
-    factory = sessionmaker(bind=db.get_bind(), autoflush=False, autocommit=False, expire_on_commit=False)
+    factory = sessionmaker(
+        bind=db.get_bind(),
+        autoflush=False,
+        autocommit=False,
+        expire_on_commit=False,
+        info={"contextiq_owner_id": db.info.get("contextiq_owner_id")} if db.info.get("contextiq_owner_id") else None,
+    )
     try:
         result, queued = schedule_index(document, db, background_tasks, factory, force=force)
     except SemanticIndexError as exc:

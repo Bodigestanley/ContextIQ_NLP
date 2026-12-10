@@ -6,9 +6,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
 from app.models.document import utc_now
+from app.models.ownership import OwnedRecord
 
 
-class NLPAnalysis(Base):
+class NLPAnalysis(OwnedRecord, Base):
     __tablename__ = "nlp_analyses"
     __table_args__ = (
         UniqueConstraint("document_id", "processing_version", name="uq_nlp_document_version"),

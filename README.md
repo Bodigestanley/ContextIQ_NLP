@@ -12,13 +12,13 @@
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 [![Local inference](https://img.shields.io/badge/Inference-Ollama%20%7C%20CPU-111111)](https://ollama.com/)
 
-**Verified local snapshot · 10 papers · 571 semantic chunks · 255 automated tests passed**
+**Verified local snapshot · 10 papers · 571 semantic chunks · 269 automated tests passed**
 
 [Overview](#project-overview) · [Features](#implemented-capabilities) · [Architecture](#system-architecture) · [Methodology](#methodology-and-mathematical-foundations) · [Install](#installation-and-running) · [Evaluation](#current-software-test-results) · [Limitations](#10-limitations-and-future-scope) · [Documentation](#documentation-and-references)
 
 </div>
 
-> **Project status (verified 9 December 2026).** The frontend production build passed with Vite large-chunk warnings; `npm audit --audit-level=moderate` reported zero vulnerabilities; `pip check` reported no broken requirements; SQLite integrity was `ok`. The current code snapshot has 230 passing backend tests and 25 passing frontend tests. These checks do not establish scientific correctness. No CI badge or deployed service is implied.
+> **Project status (verified 10 December 2026).** Local, showcase, and remote-mode production builds passed with existing Vite large-chunk warnings; `npm audit --audit-level=moderate` reported zero vulnerabilities; `pip check` reported no broken requirements; backend tests passed 237/237 and frontend tests passed 32/32. The original local SQLite database remains unchanged from its verified SHA-256 baseline and passes `PRAGMA integrity_check`. The separate private demonstration workspace contains ten imported papers (265 pages), ten current NLP v2 records, and 571 semantic chunks. The private API and Documents page were verified through the configured HTTPS origin. These checks do not establish scientific correctness or reliable Qwen generation.
 
 ![ContextIQ desktop landing page](docs/screenshots/landing.png)
 
@@ -80,7 +80,7 @@ Academic literature is growing in scale and technical complexity, making manual 
 
 The frontend uses React and Vite; the Python/FastAPI backend uses SQLAlchemy and SQLite. PyMuPDF extracts selectable text page by page. NLTK, optional spaCy model support, and scikit-learn provide NLP and statistical processing. A pinned `all-MiniLM-L6-v2` Sentence Transformer creates normalized 384-dimensional chunk embeddings. Ollama can run Qwen 2.5 3B locally on CPU. Retrieved passages and database-derived citation metadata are used in the Assistant path. Structural validation can reject malformed output and identifiers that do not map to retrieved evidence, but cannot prove that a generated claim is entailed by a citation.
 
-The inspected local snapshot contains 10 eligible papers, 265 pages, 20 NLP analysis records, and 571 semantic chunks. The current automated suite reports 230 backend and 25 frontend tests passing. Earlier small, provisionally labeled retrieval evaluations reported Hit@5 of 0.6471 for TF-IDF and 0.3529 for MiniLM in the Stage 8 baseline. Later diagnostics identified incomplete and unsupported local-Qwen claims; the latest retained evidence does not demonstrate reliable fully supported Qwen answers. ContextIQ is therefore a human-in-the-loop exploration tool, not an autonomous reviewer, scientific novelty detector, or source of verified research conclusions.
+The inspected local snapshot contains 10 eligible papers, 265 pages, 20 NLP analysis records, and 571 semantic chunks. The automated suite reports 237 backend and 32 frontend tests passing. Earlier small, provisionally labeled retrieval evaluations reported Hit@5 of 0.6471 for TF-IDF and 0.3529 for MiniLM in the Stage 8 baseline. Later diagnostics identified incomplete and unsupported local-Qwen claims; recent real-model checks include safe abstentions and validation failures, so reliable fully supported Qwen answers are not established. ContextIQ is therefore a human-in-the-loop exploration tool, not an autonomous reviewer, scientific novelty detector, or source of verified research conclusions.
 
 **Keywords:** natural language processing; scientific literature; information retrieval; TF-IDF; sentence embeddings; semantic search; retrieval-augmented generation; evidence traceability; topic modeling; local AI.
 
@@ -95,8 +95,8 @@ The following values describe the inspected development instance on 9 December 2
 | Current semantic indexes / chunks | 10 / 571 |
 | Saved paper comparisons | 13 |
 | Saved Knowledge / Trends / Research Gap runs | 37 / 37 / 52 |
-| Backend / frontend tests | 230 / 25 passed |
-| Total automated tests | 255 passed |
+| Backend / frontend tests | 237 / 32 passed |
+| Total automated tests | 269 passed |
 | Warm workspace transitions ≤200 ms | 28/30 (93.3%) |
 | npm audit (moderate or higher) | 0 vulnerabilities |
 | `pip check` / SQLite integrity | clean / `ok` |
@@ -346,14 +346,14 @@ Twenty-eight of 30 warm feature-route transitions met the 200 ms threshold (93.3
 
 | Check | Latest verified result |
 |---|---|
-| Backend tests | 230 passed, 0 failed |
-| Frontend tests (`npm run test:frontend`) | 25 passed, 0 failed |
-| Total automated tests | 255 passed |
-| `npm run build` | Passed; large-chunk warnings remain |
+| Backend tests | 237 passed, 0 failed |
+| Frontend tests (`npm run test:frontend`) | 32 passed, 0 failed |
+| Total automated tests | 269 passed |
+| `npm run build`, `npm run build:showcase`, `npm run build:remote` | Passed; large-chunk warnings remain |
 | `npm audit --audit-level=moderate` | 0 vulnerabilities |
 | Python `pip check` | No broken requirements |
 | SQLite `PRAGMA integrity_check` | `ok` |
-| Browser routes | Landing and 11 workspace routes captured; no JavaScript exceptions in capture session |
+| Browser routes | All 10 research-paper titles rendered on a direct `/app/documents` load; direct heading checks passed for all 11 workspace routes. The earlier broader desktop/mobile pass had no JavaScript exceptions, but its aggressive asset sweep encountered configured HTTP 429 responses. |
 | Mobile landing | 390 px viewport and document width |
 
 These are local checks, not a CI badge or a correctness guarantee across operating systems, hardware, or arbitrary PDFs. Test coverage percentage was not measured. See the sanitized [Stage 11.8 metrics](evaluation/sanitized_stage11_8_metrics.json).
@@ -612,9 +612,50 @@ npm run preview
 
 [`vercel.json`](vercel.json) sets Vite, root `.`, install `npm ci`, build `npm run build:showcase`, output `dist`, and an SPA fallback for direct `/app` route loads. Configure **no environment variables** on Vercel; keep `VITE_API_BASE_URL` local-only.
 
-Vercel Hobby is currently free for personal, non-commercial use, with usage limits that can pause deployments. Check its [terms](https://vercel.com/docs/plans/hobby) and [limits](https://vercel.com/docs/limits). No deployment URL exists; Vercel hosts only the frontend, never FastAPI, SQLite, PDFs, embeddings, or Ollama.
+The public showcase is deployed at [context-iq-nlp.vercel.app](https://context-iq-nlp.vercel.app). Vercel Hobby is currently $0 for personal, non-commercial use. It has usage limits; Hobby deployments pause at included usage rather than adding pay-as-you-go charges. Check its [terms](https://vercel.com/docs/plans/hobby) and [limits](https://vercel.com/docs/limits). Vercel hosts only the frontend, never FastAPI, SQLite, PDFs, embeddings, or Ollama.
 
-**Future authenticated remote mode is not implemented.** It first needs a sanitized copy of the data, app-level auth, read-only API, rate limits, and access revocation. Tailscale Personal currently lists a free plan for up to six users and private device sharing, but network access does not replace app authorization. Do not expose the current backend with Funnel or another public tunnel. [Tailscale pricing](https://tailscale.com/pricing), [sharing](https://tailscale.com/docs/features/sharing), [Funnel](https://tailscale.com/docs/features/tailscale-funnel).
+**Private demonstration mode uses a separate database and storage tree.** FastAPI serves its same-origin frontend and API through the already configured private Tailscale identity proxy. The backend accepts only the configured exact HTTPS `.ts.net` host and allow-listed identity; the public Vercel showcase remains separate. Stage 12.6 adds an explicit, idempotent corpus importer that calls the existing upload, NLP, and semantic-index APIs. It checks isolation and the original database hash before and after import. Do not copy the original database or private workspace data into the demonstration store.
+
+The next normal local backend startup will add an `owner_id` column to the existing SQLite tables with the value `local` for existing rows. This migration is additive: it does not copy, delete, or rewrite PDF, NLP, embedding, or conversation payloads. A temporary legacy-schema test confirms existing row values survive this migration. The original database was not migrated during this preparation.
+
+### Private remote demonstration
+
+This private demonstration runs on the Windows laptop for a **personal, non-commercial** demonstration. The laptop must remain on and online, with Ollama and the embedding model available. Performance is bounded by that laptop's CPU and network. Vercel continues to host only the public, read-only showcase; private requests do not go through Vercel.
+
+The prepared design uses Tailscale Serve to provide a private HTTPS origin to tailnet users and forward traffic to FastAPI on `127.0.0.1:8000`. The backend trusts only exact `Tailscale-User-Login` identities and a manually configured exact `.ts.net` hostname. Tailscale documents that Serve removes client-supplied identity headers and recommends keeping the proxied service bound to localhost. Serve is private to the tailnet; **Funnel is not used**. Keep the tailnet ACL limited to the intended users and devices. Tailscale Personal currently lists $0 pricing for up to six users and three ACL groups, for non-commercial use. Avoid its paid-feature trial and do not enter billing details. Plan terms can change; confirm the current [pricing](https://tailscale.com/pricing) before use. [Serve CLI](https://tailscale.com/docs/reference/tailscale-cli/serve), [identity headers](https://tailscale.com/docs/features/tailscale-serve), [Funnel](https://tailscale.com/docs/features/tailscale-funnel).
+
+The private API was reachable over the configured private HTTPS origin during Stage 12.6 verification. No Tailscale Serve, Funnel, ACL, or sharing configuration was changed. The private demo store contains ten papers, 265 pages, ten NLP v2 analyses (`completed_with_warnings`), and 571 indexed chunks. A repeat importer dry run found all ten PDF hashes already represented and performed no writes. A labeled two-message test conversation remained readable after a controlled FastAPI restart; the same private proxy then returned healthy status and all ten documents.
+
+The corpus import tool is `scripts/import_remote_corpus.py`. From the project root, run `backend/.venv/Scripts/python.exe scripts/import_remote_corpus.py --dry-run` to inspect the ten local corpus PDFs without writes; `--execute` opts into sequential API ingestion and metadata synchronization. It refuses to run unless remote mode, the isolated database, one allow-listed identity, API/database record agreement, and the protected local-database fingerprint are verified. It preserves duplicate hashes and follows the backend upload rate limit; a rate-limited run can be safely resumed.
+
+1. Build the same-origin frontend from the project root:
+
+   ```powershell
+   npm ci
+   npm run build:remote
+   ```
+
+2. Keep `backend/.env` outside Git and do not print or share it. Remote mode is enabled only for the configured allow-listed identity and host. The remote database is fixed to `backend/remote_demo/storage/contextiq_remote.db`; remote files are stored below that isolated directory in per-user folders. Never copy the local `storage` directory or PDFs into it.
+
+   ```powershell
+   if (-not (Test-Path .\backend\.env)) { Copy-Item .\backend\.env.example .\backend\.env }
+   notepad .\backend\.env
+   ```
+
+3. In PowerShell, launch only on loopback:
+
+   ```powershell
+   Set-Location C:\Users\STANLEY\Downloads\ContextIQ\backend
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+
+   The remote process must bind only to loopback. Do not bind Uvicorn to `0.0.0.0` or the laptop's LAN address. In the current Stage 12.6 workspace the separately scoped database already contains demonstration data; check the active mode before running another server.
+
+4. No Tailscale Serve, Funnel, ACL, device-sharing, or public-access configuration was changed for Stage 12.6. The authenticated private HTTPS API was reachable for verification through the pre-existing proxy. Any change to tailnet sharing requires a separate explicit decision; never run `tailscale funnel` for this application.
+
+Remote users can upload selectable-text PDFs (up to the configured 25 MB limit), run NLP/indexing/search, use the Assistant, compare papers, and create knowledge/trend/gap analyses inside their own demonstration partition. SQLite records and files persist on this laptop. Per-user rate limits and an upload limit are applied. The laptop must remain available; there is no hosted backend uptime, backup, OCR, or guaranteed generation quality. Keep the allowlist short and revoke access promptly when no longer needed.
+
+The private API and identity check were exercised through the configured private HTTPS origin. This verification does not independently establish tailnet membership, ACL policy, availability outside the tested client, or safe exposure to additional users. No public tunnel was created. Local automated tests cover app-level allowlisting, account data partitioning, cross-origin write rejection, body limits, and fail-closed wildcard configuration. In six exact Assistant cases, two answers were generated with validated citations, one used a validated extractive fallback, two abstained, and one returned a validation failure; this small set does not establish reliable generative accuracy.
 
 ## Privacy and security
 

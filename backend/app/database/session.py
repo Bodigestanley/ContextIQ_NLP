@@ -1,7 +1,9 @@
 from pathlib import Path
 
 from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker, with_loader_criteria
+from sqlalchemy import event
+from fastapi import Request
 
 from app.core.config import BACKEND_DIR, settings
 
@@ -12,7 +14,11 @@ class Base(DeclarativeBase):
 
 def _make_engine(url: str):
     if url.startswith("sqlite:"):
-        if url in {"sqlite:///./storage/contextiq.db", "sqlite:///storage/contextiq.db"}:
+        if settings.remote_mode:
+            remote_db = BACKEND_DIR / "remote_demo" / "storage" / "contextiq_remote.db"
+            remote_db.parent.mkdir(parents=True, exist_ok=True)
+            url = f"sqlite:///{remote_db.as_posix()}"
+        elif url in {"sqlite:///./storage/contextiq.db", "sqlite:///storage/contextiq.db"}:
             (BACKEND_DIR / "storage").mkdir(parents=True, exist_ok=True)
             url = f"sqlite:///{(BACKEND_DIR / 'storage' / 'contextiq.db').as_posix()}"
         elif url.startswith("sqlite:////"):
@@ -21,8 +27,36 @@ def _make_engine(url: str):
     return create_engine(url, future=True)
 
 
-engine = _make_engine(settings.database_url)
+engine = _make_engine(settings.active_database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _scope_remote_queries(execute_state):
+    owner_id = execute_state.session.info.get("contextiq_owner_id")
+    if owner_id and execute_state.is_orm_statement:
+        from app.models.ownership import OwnedRecord
+        execute_state.statement = execute_state.statement.options(
+            with_loader_criteria(
+                OwnedRecord,
+                lambda row: row.owner_id == owner_id,
+                include_aliases=True,
+            )
+        )
+
+
+@event.listens_for(Session, "before_flush")
+def _enforce_remote_ownership(session, _flush_context, _instances):
+    owner_id = session.info.get("contextiq_owner_id")
+    if not owner_id:
+        return
+    from app.models.ownership import OwnedRecord
+    for row in session.new:
+        if isinstance(row, OwnedRecord):
+            row.owner_id = owner_id
+    for row in (*session.dirty, *session.deleted):
+        if isinstance(row, OwnedRecord) and row.owner_id != owner_id:
+            raise PermissionError("A remote session cannot modify another user's record")
 
 
 def init_db() -> None:
@@ -36,6 +70,7 @@ def init_db() -> None:
     from app.models.semantic import SemanticChunk, SemanticIndexJob  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    _migrate_remote_ownership_columns()
     _migrate_nlp_v2_quality_fields()
     _migrate_assistant_chat_tables()
     from app.services.job_recovery import recover_stale_jobs
@@ -44,6 +79,22 @@ def init_db() -> None:
     with SessionLocal() as session:
         recover_stale_jobs(session)
         recover_interrupted_jobs(session)
+
+
+def _migrate_remote_ownership_columns(target_engine=None) -> None:
+    """Add ownership columns without changing or copying existing local records."""
+    target_engine = target_engine or engine
+    if target_engine.dialect.name != "sqlite":
+        return
+    with target_engine.begin() as connection:
+        for table in Base.metadata.sorted_tables:
+            if "owner_id" not in table.columns:
+                continue
+            names = {column["name"] for column in inspect(connection).get_columns(table.name)}
+            if "owner_id" not in names:
+                connection.execute(text(
+                    f"ALTER TABLE {table.name} ADD COLUMN owner_id VARCHAR(255) NOT NULL DEFAULT 'local'"
+                ))
 
 
 def _migrate_nlp_v2_quality_fields(target_engine=None) -> None:
@@ -96,8 +147,10 @@ def _migrate_assistant_chat_tables(target_engine=None) -> None:
         ))
 
 
-def get_db():
+def get_db(request: Request):
     db = SessionLocal()
+    if settings.remote_mode and request is not None:
+        db.info["contextiq_owner_id"] = request.state.contextiq_owner_id
     try:
         yield db
     finally:

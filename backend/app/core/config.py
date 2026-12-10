@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import os
+import hashlib
 
 from dotenv import load_dotenv
 
@@ -58,6 +59,10 @@ class Settings:
         "CONTEXTIQ_CORS_ORIGINS",
         "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173,http://localhost:4173",
     )
+    remote_mode: bool = os.getenv("CONTEXTIQ_REMOTE_MODE", "false").lower() == "true"
+    remote_allowed_users_value: str = os.getenv("CONTEXTIQ_REMOTE_ALLOWED_USERS", "")
+    remote_allowed_hosts_value: str = os.getenv("CONTEXTIQ_REMOTE_ALLOWED_HOSTS", "")
+    remote_max_requests_per_minute: int = int(os.getenv("CONTEXTIQ_REMOTE_MAX_REQUESTS_PER_MINUTE", "90"))
 
     @property
     def storage_dir(self) -> Path:
@@ -66,11 +71,11 @@ class Settings:
 
     @property
     def upload_dir(self) -> Path:
-        return self.storage_dir / "uploads"
+        return self.active_storage_dir / "uploads"
 
     @property
     def extracted_text_dir(self) -> Path:
-        return self.storage_dir / "extracted_text"
+        return self.active_storage_dir / "extracted_text"
 
     @property
     def max_upload_size_bytes(self) -> int:
@@ -89,6 +94,32 @@ class Settings:
     @property
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins_value.split(",") if origin.strip()]
+
+    @property
+    def remote_allowed_users(self) -> set[str]:
+        return {item.strip().lower() for item in self.remote_allowed_users_value.split(",") if item.strip()}
+
+    @property
+    def remote_allowed_hosts(self) -> list[str]:
+        return [item.strip().lower() for item in self.remote_allowed_hosts_value.split(",") if item.strip()]
+
+    @property
+    def active_database_url(self) -> str:
+        if self.remote_mode:
+            return "sqlite:///./remote_demo/storage/contextiq_remote.db"
+        return self.database_url
+
+    @property
+    def active_storage_dir(self) -> Path:
+        if self.remote_mode:
+            return (BACKEND_DIR / "remote_demo" / "storage").resolve()
+        return self.storage_dir
+
+    def owner_storage_prefix(self, owner_id: str) -> str:
+        if not self.remote_mode:
+            return ""
+        safe_owner = hashlib.sha256(owner_id.encode("utf-8")).hexdigest()[:24]
+        return f"users/{safe_owner}/"
 
 
 settings = Settings()

@@ -4,6 +4,7 @@ import { Activity, AlertTriangle, BookOpenText, CalendarDays, CircleHelp, Loader
 import { EmptyState, PageIntro, Panel } from '../../components/workspace/WorkspaceUI.jsx'
 import { apiErrorMessage, trendsApi } from '../../services/documentsApi.js'
 import { requireItems } from '../../services/apiErrors.js'
+import { clampTrendCount, trendControlLimits } from '../../services/trendConstraints.js'
 import { hasWorkspacePreference, readWorkspacePreference, useWorkspacePreference } from '../../services/workspacePreferences.js'
 import '../../styles/trends.css'
 import '../../styles/trendDetails.css'
@@ -70,6 +71,18 @@ export default function TrendsPage() {
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
   const loadController = useRef(null)
+  const { selectedPaperCount, maximumTopicCount, maximumClusterCount, canSetTopicsManually, canSetClustersManually } = trendControlLimits(selectedIds.length)
+
+  useEffect(() => {
+    if (selectedPaperCount < 2 && manualTopics) setManualTopics(false)
+    if (selectedPaperCount >= 2) {
+      setTopicCount(previous => clampTrendCount(previous, 2, maximumTopicCount))
+    }
+    if (selectedPaperCount < 3 && manualClusters) setManualClusters(false)
+    if (selectedPaperCount >= 3) {
+      setClusterCount(previous => clampTrendCount(previous, 2, maximumClusterCount))
+    }
+  }, [selectedPaperCount, maximumTopicCount, maximumClusterCount, manualTopics, manualClusters, setManualTopics, setManualClusters, setTopicCount, setClusterCount])
 
   async function loadWorkspace() {
     loadController.current?.abort()
@@ -183,8 +196,8 @@ export default function TrendsPage() {
         <div className="trends-picker-tools"><button type="button" onClick={() => setSelectedIds(allSelected ? [] : visibleCandidates.map(item => item.document_id))}>{allSelected ? 'Clear selection' : 'Select all eligible'}</button><span>CPU bounded | maximum {visibleCandidates.length} eligible in this corpus</span></div>
         <div className="trends-paper-picker">{candidates.map(item => <label key={item.document_id} className={`trends-paper-choice ${item.eligible ? '' : 'is-ineligible'}`}><input type="checkbox" disabled={!item.eligible} checked={item.eligible && selectedIds.includes(item.document_id)} onChange={() => setSelectedIds(previous => previous.includes(item.document_id) ? previous.filter(id => id !== item.document_id) : [...previous, item.document_id])}/><span><b>{item.title}</b><small>{item.category || 'Category unavailable'} | {item.page_count} pages{!item.eligible ? ` | Not selectable: ${item.reason}` : ''}</small></span></label>)}</div>
         <div className="trends-config-row">
-          <label className="trends-toggle"><input type="checkbox" checked={manualTopics} onChange={event => setManualTopics(event.target.checked)}/>Set topic count manually</label>{manualTopics ? <label>Topics<input type="number" min="2" max="12" value={topicCount} onChange={event => setTopicCount(event.target.value)}/></label> : <span>Topics: automatic safe count (up to 5)</span>}
-          <label className="trends-toggle"><input type="checkbox" checked={manualClusters} onChange={event => setManualClusters(event.target.checked)}/>Set cluster count manually</label>{manualClusters ? <label>Clusters<input type="number" min="2" max="10" value={clusterCount} onChange={event => setClusterCount(event.target.value)}/></label> : <span>Clusters: choose from valid k by silhouette where possible</span>}
+          <label className="trends-toggle"><input type="checkbox" checked={manualTopics} disabled={!canSetTopicsManually} onChange={event => setManualTopics(event.target.checked)}/>Set topic count manually</label>{manualTopics ? <label>Topics<input type="number" min="2" max={maximumTopicCount} value={topicCount} onChange={event => setTopicCount(event.target.value)}/></label> : <span>{!canSetTopicsManually ? 'Topics: select at least two papers for manual topic settings' : 'Topics: automatic safe count (up to 5)'}</span>}
+          <label className="trends-toggle"><input type="checkbox" checked={manualClusters} disabled={!canSetClustersManually} onChange={event => setManualClusters(event.target.checked)}/>Set cluster count manually</label>{manualClusters ? <label>Clusters<input type="number" min="2" max={maximumClusterCount} value={clusterCount} onChange={event => setClusterCount(event.target.value)}/></label> : <span>{!canSetClustersManually ? 'Clusters: select at least three papers for clustering' : 'Clusters: choose from valid k by silhouette where possible'}</span>}
           <label>Top terms<input type="number" min="5" max="20" value={topTerms} onChange={event => setTopTerms(event.target.value)}/></label>
           <button className="trends-button trends-primary" type="button" disabled={!selectedIds.length || starting || ['queued', 'processing'].includes(run?.status)} onClick={startAnalysis}><Play size={13}/>{starting ? 'Starting...' : 'Run analysis'}</button>
         </div>

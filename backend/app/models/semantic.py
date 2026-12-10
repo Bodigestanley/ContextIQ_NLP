@@ -5,9 +5,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
 from app.models.document import utc_now
+from app.models.ownership import OwnedRecord
 
 
-class SemanticIndexJob(Base):
+class SemanticIndexJob(OwnedRecord, Base):
     __tablename__ = "semantic_index_jobs"
     __table_args__ = (
         Index("ix_semantic_index_jobs_status", "status"),
@@ -30,7 +31,7 @@ class SemanticIndexJob(Base):
     document: Mapped["Document"] = relationship("Document", back_populates="semantic_index")
 
 
-class SemanticChunk(Base):
+class SemanticChunk(OwnedRecord, Base):
     __tablename__ = "semantic_chunks"
     __table_args__ = (
         UniqueConstraint("document_id", "embedding_model", "chunk_index", name="uq_semantic_chunk_doc_model_index"),

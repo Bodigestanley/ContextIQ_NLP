@@ -5,13 +5,14 @@ from sqlalchemy import CheckConstraint, DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
+from app.models.ownership import OwnedRecord
 
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class Document(Base):
+class Document(OwnedRecord, Base):
     __tablename__ = "documents"
     __table_args__ = (
         CheckConstraint("file_size > 0", name="ck_documents_file_size_positive"),

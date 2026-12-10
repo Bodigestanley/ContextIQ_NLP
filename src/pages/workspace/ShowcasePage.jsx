@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom'
 import { Activity, ArrowRight, BookOpen, BrainCircuit, FileText, GitCompareArrows, Lightbulb, MessageSquareText, Network, Search, Sparkles, TrendingUp } from 'lucide-react'
 import { DemoNotice, EmptyState, PageIntro, Panel, StatCard } from '../../components/workspace/WorkspaceUI.jsx'
 import { showcaseComparison, showcaseDocuments, showcaseInsightMetrics, showcasePassages, showcaseQuestions, showcaseTopics } from '../../data/showcaseData.js'
-import '../../styles/showcase.css'
 
 const sections = {
   '/app': ['SHOWCASE OVERVIEW', 'Explore the research workspace', 'A guided tour of ContextIQ using a small, synthetic dataset.'],
